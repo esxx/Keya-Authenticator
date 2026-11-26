@@ -337,6 +337,17 @@ final class AddTokenViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.shouldDismiss)
     }
 
+    func testScanWhileDuplicateAlertIsOpenIsIgnored() {
+        _ = addExistingToken(name: "GitHub")
+        viewModel.handleScannedQR("otpauth://totp/Test:user@example.com?secret=\(validSecret)")
+        let pending = viewModel.pendingDuplicateAdd
+
+        viewModel.handleScannedQR("otpauth://totp/Other:else@example.com?secret=JBSWY3DPEHPK3PXP")
+
+        XCTAssertEqual(tokenStore.tokens.count, 1, "Nothing may be written while the user decides")
+        XCTAssertEqual(viewModel.pendingDuplicateAdd?.existingNames, pending?.existingNames)
+    }
+
     func testConfirmPendingDuplicateAddPersistsScannedQR() {
         _ = addExistingToken(name: "GitHub")
         let uri = "otpauth://totp/Test:user@example.com?secret=\(validSecret)"

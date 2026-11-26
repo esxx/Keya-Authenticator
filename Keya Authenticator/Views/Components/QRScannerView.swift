@@ -348,7 +348,7 @@ final class MetadataDelegate: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     var isPaused = false
     weak var session: AVCaptureSession?
     var sessionQueue: DispatchQueue?
-    private var lastDeliveredValue: String?
+    private var lastDelivery: (value: String, time: Date)?
 
     func metadataOutput(
         _ output: AVCaptureMetadataOutput,
@@ -357,11 +357,13 @@ final class MetadataDelegate: NSObject, AVCaptureMetadataOutputObjectsDelegate {
     ) {
         guard !isPaused,
               let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
-              let value = object.stringValue,
-              value != lastDeliveredValue else { return }
+              let value = object.stringValue else { return }
+        if let lastDelivery, lastDelivery.value == value, Date().timeIntervalSince(lastDelivery.time) < 3 {
+            return
+        }
 
         isPaused = true
-        lastDeliveredValue = value
+        lastDelivery = (value, Date())
 
         if let sessionQueue, let session {
             sessionQueue.async {

@@ -30,7 +30,7 @@ struct AddTokenView: View {
                                 } else if case let .failure(err) = result {
                                     viewModel.errorMessage = err.localizedDescription
                                 }
-                            }, isActive: !(showManual || showGallery || showFiles))
+                            }, isActive: !(showManual || showGallery || showFiles || viewModel.isShowingAlert))
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(

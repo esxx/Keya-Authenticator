@@ -258,7 +258,12 @@ final class AddTokenViewModel {
 
     // MARK: - QR: live scanner (AddTokenView: persists immediately)
 
+    var isShowingAlert: Bool {
+        pendingDuplicateAdd != nil || importSkippedCount > 0 || importAlreadyInVaultCount > 0
+    }
+
     func handleScannedQR(_ string: String) {
+        guard !isShowingAlert else { return }
         errorMessage = nil
         if TokenIntake.hasScheme(string, TokenIntake.migrationScheme) {
             importMigration(string)
