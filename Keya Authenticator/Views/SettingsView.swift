@@ -27,7 +27,7 @@ struct SettingsView: View {
         self.settings = settings
         self.onResetRequested = onResetRequested
         _exportImportViewModel = State(initialValue: ExportImportViewModel(tokenStore: tokenStore, settings: settings))
-        _viewModel = State(initialValue: SettingsViewModel(settings: settings))
+        _viewModel = State(initialValue: SettingsViewModel())
     }
 
     var body: some View {
@@ -39,7 +39,7 @@ struct SettingsView: View {
                     NavigationLink {
                         PINGate(
                             authenticationManager: authenticationManager,
-                            isRequired: viewModel.appLockRequiresPIN
+                            isRequired: viewModel.requiresPIN
                         ) {
                             AppLockSettingsView(authenticationManager: authenticationManager, settings: settings)
                         }
@@ -67,7 +67,7 @@ struct SettingsView: View {
                     NavigationLink {
                         PINGate(
                             authenticationManager: authenticationManager,
-                            isRequired: viewModel.dataActionsRequirePIN
+                            isRequired: viewModel.requiresPIN
                         ) {
                             TokenTransferView(viewModel: exportImportViewModel)
                         }
@@ -157,7 +157,7 @@ struct SettingsView: View {
 
                 Section {
                     Button(role: .destructive) {
-                        if viewModel.dataActionsRequirePIN {
+                        if viewModel.requiresPIN {
                             showingResetPIN = true
                         } else {
                             showingResetConfirmation = true
