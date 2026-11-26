@@ -28,7 +28,7 @@ final class KeychainFailureInjectionTests: XCTestCase {
 
     private func resetFailureHooks() {
         KeychainManager.testFailSaveTokenIDs = []
-        KeychainManager.testFailDeleteAfterCount = nil
+        KeychainManager.testFailDeleteNumber = nil
         KeychainManager.testFailSaveLockoutState = false
     }
 
@@ -60,14 +60,16 @@ final class KeychainFailureInjectionTests: XCTestCase {
         XCTAssertTrue(try KeychainManager.loadAllTokens().isEmpty)
     }
 
-    func testDeleteAllStopsAfterInjectedFailure() throws {
+    func testDeleteAllKeepsGoingAfterOneFailedItem() throws {
         try KeychainManager.saveToken(makeToken("A"))
         try KeychainManager.saveToken(makeToken("B"))
         try KeychainManager.saveToken(makeToken("C"))
-        KeychainManager.testFailDeleteAfterCount = 1
+        try KeychainManager.savePIN("123456")
+        KeychainManager.testFailDeleteNumber = 1
 
         XCTAssertThrowsError(try KeychainManager.deleteAllTokens())
-        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 2)
+        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 1, "Only the failed item is left")
+        XCTAssertTrue(KeychainManager.isPINSet(), "Reserved items are never touched")
     }
 
     // MARK: - saveToken

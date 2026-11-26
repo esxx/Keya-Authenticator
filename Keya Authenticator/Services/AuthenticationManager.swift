@@ -233,7 +233,6 @@ final class AuthenticationManager {
         try removePIN()
         clearBiometricFingerprint()
         try? KeychainManager.deleteLockoutState(account: KeychainManager.pinLockoutAccount)
-        try? KeychainManager.deleteLockoutState(account: KeychainManager.biometricLockoutAccount)
         KeychainManager.deleteBackgroundTimestamp()
         settings.resetToDefaults()
     }

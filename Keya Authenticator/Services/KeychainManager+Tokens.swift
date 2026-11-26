@@ -117,29 +117,32 @@ extension KeychainManager {
 
         let reserved = Token.reservedKeychainAccounts
         #if DEBUG
-            var deletedCount = 0
+            var attempt = 0
         #endif
+        var anyFailed = false
         for item in items {
             guard let account = item[kSecAttrAccount as String] as? String,
                   !reserved.contains(account)
             else { continue }
+            #if DEBUG
+                attempt += 1
+                if attempt == testFailDeleteNumber {
+                    anyFailed = true
+                    continue
+                }
+            #endif
             let deleteQuery: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: service,
                 kSecAttrAccount as String: account,
             ]
             let status = SecItemDelete(deleteQuery as CFDictionary)
-            guard status == errSecSuccess || status == errSecItemNotFound else {
-                throw TokenError.keychainError(String(localized: "Your tokens couldn't be deleted. Please try again."))
+            if status != errSecSuccess, status != errSecItemNotFound {
+                anyFailed = true
             }
-            #if DEBUG
-                deletedCount += 1
-                if let limit = testFailDeleteAfterCount, deletedCount >= limit {
-                    throw TokenError.keychainError(
-                        String(localized: "Your tokens couldn't be deleted. Please try again.")
-                    )
-                }
-            #endif
+        }
+        if anyFailed {
+            throw TokenError.keychainError(String(localized: "Your tokens couldn't be deleted. Please try again."))
         }
     }
 }

@@ -16,8 +16,6 @@ enum KeychainManager {
 
     static let pinLockoutAccount = "pin_lockout_state"
 
-    static let biometricLockoutAccount = "biometric_lockout"
-
     // MARK: - Background Timestamp
 
     private static let backgroundTimestampAccount = "app_background_timestamp"
@@ -66,7 +64,7 @@ enum KeychainManager {
     #if DEBUG
         static var testFailSaveTokenIDs: Set<UUID> = []
 
-        static var testFailDeleteAfterCount: Int?
+        static var testFailDeleteNumber: Int?
 
         static var testFailSaveLockoutState = false
     #endif

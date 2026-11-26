@@ -11,7 +11,6 @@ final class AppSettingsTests: XCTestCase {
         KeychainManager.deleteSecuritySettings()
         KeychainManager.deleteBiometricFingerprint()
         UserDefaults.standard.removeObject(forKey: "biometricActivated")
-        writeInstallSentinel()
     }
 
     override func tearDown() {
@@ -153,22 +152,23 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(KeychainManager.loadSecuritySettings().lockGracePeriod, 60)
     }
 
-    // MARK: - Helpers
+    // MARK: - Launch keeps the vault
 
-    private func writeInstallSentinel() {
-        let del: [CFString: Any] = [
+    func testLaunchWithoutInstallSentinelKeepsTokens() throws {
+        var secret = Data("KeepMe".utf8)
+        while secret.count < 10 { secret.append(0) }
+        let token = Token(name: "KeepMe", issuer: "Example", secret: secret, type: .totp, period: 30, counter: nil)
+        try KeychainManager.saveToken(token)
+        defer { try? KeychainManager.deleteToken(id: token.id) }
+        let sentinel: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: Constants.keychainService,
             kSecAttrAccount: "app.installSentinel",
         ]
-        SecItemDelete(del as CFDictionary)
-        let add: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: Constants.keychainService,
-            kSecAttrAccount: "app.installSentinel",
-            kSecValueData: Data([1]),
-            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-        ]
-        SecItemAdd(add as CFDictionary, nil)
+        SecItemDelete(sentinel as CFDictionary)
+
+        _ = AppSettings()
+
+        XCTAssertTrue(try KeychainManager.loadAllTokens().contains { $0.id == token.id })
     }
 }

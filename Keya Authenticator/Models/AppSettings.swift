@@ -112,56 +112,7 @@ final class AppSettings {
 
     init() {
         registerDefaults()
-        clearStaleKeychainIfReinstalled()
         loadFromUserDefaults()
-    }
-
-    private func clearStaleKeychainIfReinstalled() {
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: Constants.keychainService,
-            kSecAttrAccount: "app.installSentinel",
-        ]
-
-        let status = SecItemCopyMatching(query as CFDictionary, nil)
-
-        if status == errSecInteractionNotAllowed {
-            return
-        }
-
-        guard status == errSecItemNotFound else {
-            return
-        }
-
-        let anyItemQuery: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: Constants.keychainService,
-            kSecMatchLimit: kSecMatchLimitOne,
-        ]
-        let anyItemStatus = SecItemCopyMatching(anyItemQuery as CFDictionary, nil)
-
-        switch anyItemStatus {
-        case errSecItemNotFound:
-            try? KeychainManager.deleteAllTokens()
-            try? KeychainManager.deletePIN()
-            KeychainManager.deleteSecuritySettings()
-            KeychainManager.deleteBiometricFingerprint()
-            try? KeychainManager.deleteLockoutState(account: KeychainManager.pinLockoutAccount)
-            try? KeychainManager.deleteLockoutState(account: KeychainManager.biometricLockoutAccount)
-        case errSecSuccess:
-            break
-        default:
-            return
-        }
-
-        let add: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: Constants.keychainService,
-            kSecAttrAccount: "app.installSentinel",
-            kSecValueData: Data([1]),
-            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-        ]
-        SecItemAdd(add as CFDictionary, nil)
     }
 
     private func loadFromUserDefaults() {
