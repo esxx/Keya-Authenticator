@@ -133,11 +133,9 @@ struct AddTokenView: View {
             .navigationDestination(isPresented: $viewModel.showEncryptedImportSheet) {
                 if let encData = viewModel.pendingEncryptedData {
                     EncryptedImportPasswordSheet(
-                        exportImportManager: viewModel.importManager,
-                        encryptedData: encData
-                    ) { result in
-                        viewModel.handleEncryptedImportResult(result)
-                    }
+                        decrypt: { password in try await viewModel.decryptImport(encData, password: password) },
+                        onComplete: { result in viewModel.handleEncryptedImportResult(result) }
+                    )
                 }
             }
             .onChange(of: viewModel.showEncryptedImportSheet) { _, isShowing in
@@ -146,6 +144,7 @@ struct AddTokenView: View {
                 }
             }
             .onAppear { viewModel.onTokenAdded = onTokenAdded }
+            .onDisappear { viewModel.cancelPendingImport() }
             .onChange(of: viewModel.shouldDismiss) { _, shouldDismiss in
                 if shouldDismiss {
                     viewModel.shouldDismiss = false

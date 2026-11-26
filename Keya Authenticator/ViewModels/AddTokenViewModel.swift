@@ -37,6 +37,7 @@ final class AddTokenViewModel {
 
     var isImporting = false
     var pendingEncryptedData: Data?
+    @ObservationIgnored private var fileImportTask: Task<Void, Never>?
     var showEncryptedImportSheet = false
     var importSkippedCount = 0
     var importAlreadyInVaultCount = 0
@@ -312,20 +313,24 @@ final class AddTokenViewModel {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
-            Task {
-                let accessing = url.startAccessingSecurityScopedResource()
-                defer {
-                    if accessing {
-                        url.stopAccessingSecurityScopedResource()
-                    }
-                }
+            fileImportTask?.cancel()
+            fileImportTask = Task {
                 let data: Data
                 do {
-                    data = try Data(contentsOf: url)
+                    data = try await Task.detached(priority: .userInitiated) {
+                        let accessing = url.startAccessingSecurityScopedResource()
+                        defer {
+                            if accessing {
+                                url.stopAccessingSecurityScopedResource()
+                            }
+                        }
+                        return try Data(contentsOf: url)
+                    }.value
                 } catch {
                     await MainActor.run { errorMessage = String(localized: "Could not read the file") }
                     return
                 }
+                guard !Task.isCancelled else { return }
                 let importResult: ExportImportManager.ImportResult
                 do {
                     importResult = try importManager.parseTokens(from: data)
@@ -339,6 +344,7 @@ final class AddTokenViewModel {
                     await MainActor.run { errorMessage = error.localizedDescription }
                     return
                 }
+                guard !Task.isCancelled else { return }
                 await MainActor.run {
                     pendingSkippedCount = importResult.skipped
                     persistImported(importResult.tokens)
@@ -347,6 +353,18 @@ final class AddTokenViewModel {
         case let .failure(err):
             errorMessage = err.localizedDescription
         }
+    }
+
+    func cancelPendingImport() {
+        fileImportTask?.cancel()
+        fileImportTask = nil
+    }
+
+    func decryptImport(_ encrypted: Data, password: String) async throws -> ExportImportManager.ImportResult {
+        let plaintext = try await Task.detached(priority: .userInitiated) {
+            try EncryptionService.decrypt(encrypted, password: password)
+        }.value
+        return try importManager.parseTokens(from: plaintext)
     }
 
     func handleEncryptedImportResult(_ result: ExportImportManager.ImportResult?) {

@@ -67,6 +67,13 @@ final class ExportImportViewModel {
         }
     }
 
+    func encryptedVault(password: String) async throws -> Data {
+        let plaintext = try exportImportManager.exportVault()
+        return try await Task.detached(priority: .userInitiated) {
+            try EncryptionService.encrypt(plaintext, password: password)
+        }.value
+    }
+
     func handleExportResult(_ result: Result<URL, Error>) {
         switch result {
         case .success:

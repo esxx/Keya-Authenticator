@@ -49,7 +49,7 @@ struct TokenTransferView: View {
                 .exportFilename
         ) { viewModel.handleExportResult($0) }
         .navigationDestination(isPresented: $viewModel.showEncryptedExportSheet) {
-            EncryptedExportPasswordSheet(exportImportManager: viewModel.exportImportManager) { data in
+            EncryptedExportPasswordSheet(encrypt: viewModel.encryptedVault(password:)) { data in
                 viewModel.exportFilename = viewModel.defaultEncryptedExportFilename
                 viewModel.exportData = data
                 viewModel.showEncryptedExportSheet = false
@@ -57,7 +57,7 @@ struct TokenTransferView: View {
             }
         }
         .navigationDestination(isPresented: $viewModel.showMigrationQR) {
-            MigrationQRExportView(exportImportManager: viewModel.exportImportManager)
+            MigrationQRExportView(tokenStore: viewModel.tokenStore)
         }
         .alert("Export successful", isPresented: $viewModel.showExportSuccess) {
             Button("OK", role: .cancel) {
@@ -204,21 +204,20 @@ struct TokenTransferView: View {
 // MARK: - Migration QR Export View
 
 struct MigrationQRExportView: View {
-    let exportImportManager: ExportImportManager
-
-    @State private var qrImages: [UIImage] = []
+    @State private var viewModel: MigrationQRExportViewModel
     @State private var currentPage = 0
-    @State private var isLoading = true
-    @State private var errorMessage: String? = nil
-    @State private var excludedCount = 0
     @State private var imagePendingShare: UIImage?
+
+    init(tokenStore: TokenStore) {
+        _viewModel = State(initialValue: MigrationQRExportViewModel(tokenStore: tokenStore))
+    }
 
     var body: some View {
         Group {
-            if isLoading {
+            if viewModel.isLoading {
                 ProgressView("Generating QR codes…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let errorMessage {
+            } else if let errorMessage = viewModel.errorMessage {
                 ContentUnavailableView(
                     "Cannot export",
                     systemImage: "exclamationmark.triangle",
@@ -232,21 +231,21 @@ struct MigrationQRExportView: View {
         .background(Constants.Colors.background)
         .navigationTitle("Export as QR code")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await generateMigrationQRs() }
+        .task { viewModel.generate() }
         .confirmingSecretShare($imagePendingShare)
     }
 
     private var qrCarousel: some View {
         VStack(spacing: 0) {
-            if qrImages.count > 1 {
-                Text("QR code \(currentPage + 1) of \(qrImages.count)")
+            if viewModel.qrImages.count > 1 {
+                Text("QR code \(currentPage + 1) of \(viewModel.qrImages.count)")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .padding(.top, 16)
             }
 
             TabView(selection: $currentPage) {
-                ForEach(Array(qrImages.enumerated()), id: \.offset) { index, img in
+                ForEach(Array(viewModel.qrImages.enumerated()), id: \.offset) { index, img in
                     VStack(spacing: 20) {
                         Image(uiImage: img)
                             .interpolation(.none)
@@ -276,17 +275,17 @@ struct MigrationQRExportView: View {
                     .tag(index)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: qrImages.count > 1 ? .always : .never))
+            .tabViewStyle(.page(indexDisplayMode: viewModel.qrImages.count > 1 ? .always : .never))
 
             Text("Scan this QR code with any compatible app")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-                .padding(.bottom, excludedCount > 0 ? 8 : 24)
+                .padding(.bottom, viewModel.excludedCount > 0 ? 8 : 24)
 
-            if excludedCount > 0 {
-                Text(excludedNote)
+            if viewModel.excludedCount > 0 {
+                Text(viewModel.excludedNote)
                     .font(.caption)
                     .foregroundColor(.orange)
                     .multilineTextAlignment(.center)
@@ -295,125 +294,18 @@ struct MigrationQRExportView: View {
             }
         }
     }
-
-    private var excludedNote: String {
-        String(
-            localized: "Tokens with a time period other than 30 seconds aren't included (\(excludedCount)). Use JSON export for them."
-        )
-    }
-
-    @MainActor
-    private func generateMigrationQRs() async {
-        let allTokens = exportImportManager.tokenStore.tokens
-        guard !allTokens.isEmpty else {
-            errorMessage = String(localized: "Nothing to export")
-            AccessibilityNotification.Announcement(String(localized: "Nothing to export")).post()
-            isLoading = false
-            return
-        }
-        let tokens = allTokens.filter { $0.type == .hotp || $0.period == 30 }
-        excludedCount = allTokens.count - tokens.count
-        guard !tokens.isEmpty else {
-            errorMessage = excludedNote
-            AccessibilityNotification.Announcement(excludedNote).post()
-            isLoading = false
-            return
-        }
-
-        let batchSize = 10
-        let batches = stride(from: 0, to: tokens.count, by: batchSize).map {
-            Array(tokens[$0 ..< min($0 + batchSize, tokens.count)])
-        }
-
-        let batchId = Int32.random(in: 0 ... Int32.max)
-        var images: [UIImage] = []
-
-        for (index, batch) in batches.enumerated() {
-            let payload = buildMigrationPayload(
-                tokens: batch,
-                batchIndex: index,
-                batchSize: batches.count,
-                batchId: batchId
-            )
-            let b64 = payload.base64EncodedString()
-            let urlEncoded = b64
-                .replacingOccurrences(of: "+", with: "%2B")
-                .replacingOccurrences(of: "/", with: "%2F")
-                .replacingOccurrences(of: "=", with: "%3D")
-            let uriString = "otpauth-migration://offline?data=\(urlEncoded)"
-            guard let img = QRCodeGenerator.generateQRCode(from: uriString, correctionLevel: "M") else {
-                errorMessage =
-                    String(localized: "QR codes couldn't be created for all tokens. Use JSON export instead.")
-                isLoading = false
-                return
-            }
-            images.append(img)
-        }
-
-        qrImages = images
-        isLoading = false
-    }
-
-    // MARK: - Minimal protobuf encoder for Google Authenticator Migration format
-
-    private func buildMigrationPayload(tokens: [Token], batchIndex: Int, batchSize: Int, batchId: Int32) -> Data {
-        var data = Data()
-        for token in tokens {
-            var params = Data()
-            appendBytes(&params, fieldNumber: 1, value: token.secret)
-            appendBytes(&params, fieldNumber: 2, value: Data(token.name.utf8))
-            if let issuer = token.issuer, !issuer.isEmpty {
-                appendBytes(&params, fieldNumber: 3, value: Data(issuer.utf8))
-            }
-            let algoVal: UInt64 = token.algorithm == .sha256 ? 2 : token.algorithm == .sha512 ? 3 : 1
-            appendVarint(&params, fieldNumber: 4, value: algoVal)
-            appendVarint(&params, fieldNumber: 5, value: token.digits == 8 ? 2 : 1)
-            appendVarint(&params, fieldNumber: 6, value: token.type == .hotp ? 1 : 2)
-            if token.type == .hotp, let counter = token.counter {
-                appendVarint(&params, fieldNumber: 7, value: counter)
-            }
-            appendBytes(&data, fieldNumber: 1, value: params)
-        }
-        appendVarint(&data, fieldNumber: 2, value: 1)
-        appendVarint(&data, fieldNumber: 3, value: UInt64(batchSize))
-        appendVarint(&data, fieldNumber: 4, value: UInt64(batchIndex))
-        appendVarint(&data, fieldNumber: 5, value: UInt64(bitPattern: Int64(batchId)))
-        return data
-    }
-
-    private func appendVarint(_ data: inout Data, fieldNumber: Int, value: UInt64) {
-        encodeVarint(&data, value: UInt64(fieldNumber << 3))
-        encodeVarint(&data, value: value)
-    }
-
-    private func appendBytes(_ data: inout Data, fieldNumber: Int, value: Data) {
-        encodeVarint(&data, value: UInt64((fieldNumber << 3) | 2))
-        encodeVarint(&data, value: UInt64(value.count))
-        data.append(value)
-    }
-
-    private func encodeVarint(_ data: inout Data, value: UInt64) {
-        var v = value
-        repeat {
-            var byte = UInt8(v & 0x7F)
-            v >>= 7
-            if v != 0 {
-                byte |= 0x80
-            }
-            data.append(byte)
-        } while v != 0
-    }
 }
 
 // MARK: - Encrypted Export Password Sheet
 
 struct EncryptedExportPasswordSheet: View {
-    let exportImportManager: ExportImportManager
+    let encrypt: (String) async throws -> Data
     let onComplete: (Data) -> Void
 
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var isExporting = false
+    @State private var work: Task<Void, Never>?
     @State private var errorMessage: String? = nil
 
     private var passwordsMatch: Bool {
@@ -451,6 +343,7 @@ struct EncryptedExportPasswordSheet: View {
         .background(Constants.Colors.background)
         .navigationTitle("Export as encrypted JSON")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { work?.cancel() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if isExporting {
@@ -466,14 +359,14 @@ struct EncryptedExportPasswordSheet: View {
         isExporting = true
         errorMessage = nil
         let password = password
-        Task {
+        work?.cancel()
+        work = Task {
             do {
-                let plaintext = try exportImportManager.exportVault()
-                let data = try await Task.detached(priority: .userInitiated) {
-                    try EncryptionService.encrypt(plaintext, password: password)
-                }.value
+                let data = try await encrypt(password)
+                guard !Task.isCancelled else { return }
                 onComplete(data)
             } catch {
+                guard !Task.isCancelled else { return }
                 isExporting = false
                 errorMessage = error.localizedDescription
                 AccessibilityNotification.Announcement(error.localizedDescription).post()
@@ -485,12 +378,12 @@ struct EncryptedExportPasswordSheet: View {
 // MARK: - Encrypted Import Password Sheet
 
 struct EncryptedImportPasswordSheet: View {
-    let exportImportManager: ExportImportManager
-    let encryptedData: Data
+    let decrypt: (String) async throws -> ExportImportManager.ImportResult
     let onComplete: (ExportImportManager.ImportResult?) -> Void
 
     @State private var password = ""
     @State private var isDecrypting = false
+    @State private var work: Task<Void, Never>?
     @State private var errorMessage: String? = nil
 
     var body: some View {
@@ -512,6 +405,7 @@ struct EncryptedImportPasswordSheet: View {
         .background(Constants.Colors.background)
         .navigationTitle("Encrypted JSON import")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { work?.cancel() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if isDecrypting {
@@ -526,21 +420,22 @@ struct EncryptedImportPasswordSheet: View {
     private func doImport() {
         isDecrypting = true
         errorMessage = nil
-        let encrypted = encryptedData
         let enteredPassword = password
-        Task {
+        work?.cancel()
+        work = Task {
             do {
-                let plaintext = try await Task.detached(priority: .userInitiated) {
-                    try EncryptionService.decrypt(encrypted, password: enteredPassword)
-                }.value
-                let result = try exportImportManager.parseTokens(from: plaintext)
+                let result = try await decrypt(enteredPassword)
+                guard !Task.isCancelled else { return }
                 onComplete(result)
+            } catch is CancellationError {
+                return
             } catch ExportImportError.wrongPassword {
                 isDecrypting = false
                 errorMessage = ExportImportError.wrongPassword.localizedDescription
                 AccessibilityNotification.Announcement(ExportImportError.wrongPassword.localizedDescription).post()
                 password = ""
             } catch {
+                guard !Task.isCancelled else { return }
                 isDecrypting = false
                 errorMessage = error.localizedDescription
                 AccessibilityNotification.Announcement(error.localizedDescription).post()
