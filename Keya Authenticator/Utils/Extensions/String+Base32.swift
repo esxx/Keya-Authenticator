@@ -12,6 +12,7 @@ extension String {
             cleaned = cleaned[..<padStart]
         }
         guard !cleaned.isEmpty else { return Data() }
+        guard ![1, 3, 6].contains(cleaned.count % 8) else { return nil }
 
         var bits = 0
         var value = 0

@@ -109,6 +109,13 @@ final class Base32Tests: XCTestCase {
         XCTAssertNotNil("MZXW6YTB".base32DecodedData, "Unpadded input stays valid")
     }
 
+    func testBase32RejectsLengthsNoEncoderProduces() {
+        for input in ["M", "MZX", "MZXW6Y", "JBSWY3DPEHPK3PXPJ", "JBSWY3DPEHPK3PXPJ======="] {
+            XCTAssertNil(input.base32DecodedData, "A length that leaves stray bits must be rejected: \(input)")
+        }
+        XCTAssertEqual("JBSWY3DPEHPK3PXP".base32DecodedData?.count, 10)
+    }
+
     func testBase32Lowercase() {
         let lowercase = "mzxw6ytb"
         let uppercase = "MZXW6YTB"

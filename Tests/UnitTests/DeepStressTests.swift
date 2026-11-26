@@ -56,6 +56,10 @@ final class DeepStressTests: XCTestCase {
         for _ in 0 ..< 1000 {
             let len = Int.random(in: 1 ... 120, using: &rng)
             let input = randomBase32(&rng, length: len)
+            if [1, 3, 6].contains(len % 8) {
+                XCTAssertNil(input.base32DecodedData, "No encoder produces \(len) characters: \(input)")
+                continue
+            }
             guard let decoded = input.base32DecodedData else {
                 return XCTFail("Valid base32 alphabet input must decode: \(input)")
             }
