@@ -50,11 +50,13 @@ struct PINEntryView: View {
             let filtered = String(newValue.filter(\.isNumber).prefix(length))
             if filtered != newValue {
                 pin = filtered
-                return
             }
-            if filtered.count == length {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { onComplete() }
-            }
+        }
+        .task(id: pin) {
+            guard pin.count == length else { return }
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled, pin.count == length else { return }
+            onComplete()
         }
         .onChange(of: shakeTrigger) { _, _ in shake() }
         .onChange(of: prompt) { _, _ in isEntryFocused = true }

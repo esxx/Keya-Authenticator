@@ -169,12 +169,13 @@ extension KeychainManager {
                 .keychainError(String(localized: "Security state is temporarily unavailable. Please try again."))
         }
         guard let state = try? JSONDecoder().decode(LockoutState.self, from: data) else {
-            try? deleteLockoutState(account: account)
-            return LockoutState(
+            let recovered = LockoutState(
                 failedAttempts: 0,
                 lockoutUntil: Date().addingTimeInterval(5 * 60),
                 lastFailedAttempt: Date()
             )
+            try? saveLockoutState(recovered, account: account)
+            return recovered
         }
         return state
     }

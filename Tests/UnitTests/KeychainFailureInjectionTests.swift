@@ -85,14 +85,21 @@ final class KeychainFailureInjectionTests: XCTestCase {
 
     // MARK: - saveLockoutState
 
-    func testFailedLockoutSaveLeavesAttemptCountUnchanged() throws {
+    func testFailedLockoutSavesStillCountTowardLockout() throws {
         try KeychainManager.savePIN("123456")
         KeychainManager.testFailSaveLockoutState = true
         let manager = AuthenticationManager()
 
-        XCTAssertThrowsError(try manager.authenticateWithPIN("000000"))
+        for _ in 0 ..< 5 {
+            XCTAssertThrowsError(try manager.authenticateWithPIN("000000"))
+        }
 
-        let state = try KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount)
-        XCTAssertEqual(state.failedAttempts, 0)
+        let stored = try KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount)
+        XCTAssertEqual(stored.failedAttempts, 0, "Nothing reached the Keychain")
+        XCTAssertThrowsError(try manager.authenticateWithPIN("123456")) { error in
+            guard case AuthenticationManager.AuthenticationError.pinLocked = error else {
+                return XCTFail("Expected pinLocked, got \(error)")
+            }
+        }
     }
 }

@@ -6,6 +6,8 @@ import SwiftUI
 final class AuthenticationManager {
     nonisolated deinit {}
 
+    private var unsavedPINLockout: KeychainManager.LockoutState?
+
     static let pinLength = 6
 
     // MARK: - Biometric Info
@@ -71,7 +73,8 @@ final class AuthenticationManager {
     }
 
     var hasBiometricFingerprintChanged: Bool {
-        BiometricBaseline.hasChanged(
+        guard !isSystemBiometricLockedOut else { return false }
+        return BiometricBaseline.hasChanged(
             stored: KeychainManager.loadBiometricFingerprint(),
             current: currentBiometricDomainState()
         )
@@ -145,7 +148,7 @@ final class AuthenticationManager {
 
     @discardableResult
     func authenticateWithPIN(_ pin: String) throws -> PINAuthResult {
-        var state = try KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount)
+        var state = try currentPINLockoutState()
         if let lockedUntil = state.lockoutUntil, lockedUntil > Date() {
             throw AuthenticationError.pinLocked(until: lockedUntil)
         }
@@ -157,6 +160,7 @@ final class AuthenticationManager {
         if result {
             state = KeychainManager.LockoutState(failedAttempts: 0, lockoutUntil: nil, lastFailedAttempt: nil)
             try KeychainManager.saveLockoutState(state, account: KeychainManager.pinLockoutAccount)
+            unsavedPINLockout = nil
 
             if hasBiometricFingerprintChanged {
                 return .successBiometricChanged
@@ -171,13 +175,25 @@ final class AuthenticationManager {
             } else if state.failedAttempts >= Self.softLockoutThreshold {
                 state.lockoutUntil = Date().addingTimeInterval(Self.softLockoutDuration)
             }
-            try KeychainManager.saveLockoutState(state, account: KeychainManager.pinLockoutAccount)
+            do {
+                try KeychainManager.saveLockoutState(state, account: KeychainManager.pinLockoutAccount)
+                unsavedPINLockout = nil
+            } catch {
+                unsavedPINLockout = state
+                throw error
+            }
             throw AuthenticationError.invalidPIN
         }
     }
 
+    private func currentPINLockoutState() throws -> KeychainManager.LockoutState {
+        let stored = try KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount)
+        guard let unsaved = unsavedPINLockout, unsaved.failedAttempts > stored.failedAttempts else { return stored }
+        return unsaved
+    }
+
     func lockoutAfterNextFailure() -> TimeInterval? {
-        guard let state = try? KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount) else {
+        guard let state = try? currentPINLockoutState() else {
             return nil
         }
         switch state.failedAttempts + 1 {
@@ -188,7 +204,7 @@ final class AuthenticationManager {
     }
 
     func pinLockoutSecondsRemaining() -> Int? {
-        guard let state = try? KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount),
+        guard let state = try? currentPINLockoutState(),
               let lockedUntil = state.lockoutUntil,
               lockedUntil > Date() else { return nil }
         return max(0, Int(lockedUntil.timeIntervalSinceNow.rounded(.toNearestOrAwayFromZero)))
@@ -198,6 +214,7 @@ final class AuthenticationManager {
         guard pin == confirmPin, pin.count == Self.pinLength,
               pin.allSatisfy(\.isNumber) else { throw AuthenticationError.invalidPIN }
         try KeychainManager.savePIN(pin, allowOverwrite: allowOverwrite)
+        unsavedPINLockout = nil
         saveCurrentBiometricBaselineIfNeeded()
     }
 

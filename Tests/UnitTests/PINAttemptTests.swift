@@ -37,6 +37,15 @@ final class PINAttemptTests: XCTestCase {
         XCTAssertNil(attempt.lockoutSecondsRemaining)
     }
 
+    func testIncompletePINIsNotCountedAsAnAttempt() throws {
+        XCTAssertNil(attempt.submit(""))
+        XCTAssertNil(attempt.submit("123"))
+
+        XCTAssertEqual(attempt.failureCount, 0)
+        let state = try KeychainManager.loadLockoutState(account: KeychainManager.pinLockoutAccount)
+        XCTAssertEqual(state.failedAttempts, 0)
+    }
+
     func testLastAttemptBeforeLockoutWarns() {
         fail(times: 4)
 

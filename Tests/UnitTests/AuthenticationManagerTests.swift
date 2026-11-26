@@ -167,6 +167,11 @@ final class AuthenticationManagerTests: XCTestCase {
                 return XCTFail("Expected .pinLocked for corrupt lockout state, got \(error)")
             }
         }
+        XCTAssertThrowsError(try manager.authenticateWithPIN("123456")) { error in
+            guard case AuthenticationManager.AuthenticationError.pinLocked(_) = error else {
+                return XCTFail("The recovered lockout must persist past the first read, got \(error)")
+            }
+        }
     }
 
     func testCorruptPINDataThrowsKeychainError() {

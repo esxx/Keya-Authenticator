@@ -22,6 +22,7 @@ final class PINAttempt {
     }
 
     func submit(_ pin: String) -> AuthenticationManager.PINAuthResult? {
+        guard pin.count == AuthenticationManager.pinLength else { return nil }
         message = nil
         do {
             let result = try authenticationManager.authenticateWithPIN(pin)
