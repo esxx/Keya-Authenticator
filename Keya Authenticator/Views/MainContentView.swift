@@ -354,7 +354,7 @@ struct MainContentView: View {
             }.tint(.blue)
             Button { viewModel.toggleFavorite(token) } label: {
                 Label(
-                    token.isFavorite ? "Unfavorite" : "Favorite",
+                    token.isFavorite ? "Unfavorite" : "Add to Favorites",
                     systemImage: token.isFavorite ? "star.slash" : "star.fill"
                 )
             }.tint(.yellow)
@@ -365,7 +365,7 @@ struct MainContentView: View {
             }
             Button { viewModel.toggleFavorite(token) } label: {
                 Label(
-                    token.isFavorite ? "Unfavorite" : "Favorite",
+                    token.isFavorite ? "Unfavorite" : "Add to Favorites",
                     systemImage: token.isFavorite ? "star.slash" : "star"
                 )
             }

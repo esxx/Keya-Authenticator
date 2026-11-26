@@ -86,7 +86,7 @@ final class LocalizationTests: XCTestCase {
         }
         let fr = try XCTUnwrap(Bundle.main.path(forResource: "fr", ofType: "lproj").flatMap(Bundle.init(path:)))
         XCTAssertEqual(fr.localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist"),
-                       "L'accès à la caméra est nécessaire pour scanner les QR codes lors de l'ajout de comptes 2FA.")
+                       "L'accès à la caméra est nécessaire pour scanner les codes QR lors de l'ajout de comptes 2FA.")
     }
 
     private func tableKeys(_ name: String, _ type: String, _ language: String) throws -> Set<String> {
@@ -157,7 +157,7 @@ final class LocalizationTests: XCTestCase {
         )
         XCTAssertTrue(changed.contains("设备上的面容 ID / 触控 ID 数据"), changed)
         XCTAssertEqual(localized("Unlock with \("面容 ID")", "zh-Hans"), "使用面容 ID 解锁")
-        XCTAssertEqual(localized("Confirm to enable \("面容 ID") unlock", "zh-Hans"), "确认以启用面容 ID 解锁")
+        XCTAssertEqual(localized("Confirm to enable \("面容 ID") unlock", "zh-Hans"), "开启面容 ID 解锁")
     }
 
     func testGermanAddressesTheUserFormally() throws {
@@ -205,7 +205,7 @@ final class LocalizationTests: XCTestCase {
 
     func testInterpolatedMessagesKeepArgumentOrder() {
         XCTAssertEqual(localized("\("Keya") doesn't have permission to use \("Face ID"). Tap 'Open Settings' to allow it.", "fr"),
-                       "Keya n'a pas l'autorisation d'utiliser Face ID. Touchez « Ouvrir les Réglages » pour l'autoriser.")
+                       "Keya n'a pas l'autorisation d'utiliser Face ID. Touchez « Ouvrir Réglages » pour l'autoriser.")
     }
 
     func testSystemNamesMatchApple() throws {

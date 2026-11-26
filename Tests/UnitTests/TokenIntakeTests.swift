@@ -30,7 +30,7 @@ final class TokenIntakeTests: XCTestCase {
 
     func testTokenFallsBackToImportedTokenName() throws {
         let token = try TokenIntake.token(fromOTPAuth: "otpauth://totp/?secret=\(secret)")
-        XCTAssertEqual(token.name, "Imported Token")
+        XCTAssertEqual(token.name, "Imported token")
     }
 
     func testTokenWithoutAccountNameIsNamedAfterIssuer() throws {

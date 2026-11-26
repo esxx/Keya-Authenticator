@@ -54,7 +54,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID lets you unlock Keya Authenticator without entering your PIN every time.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Photo Library access is used to scan 2FA QR codes saved as images.</string>
+	<string>Photo Library access lets Keya scan 2FA QR codes saved as images.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

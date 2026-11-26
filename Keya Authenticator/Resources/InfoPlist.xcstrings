@@ -51,7 +51,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accès à la caméra est nécessaire pour scanner les QR codes lors de l'ajout de comptes 2FA."
+            "value" : "L'accès à la caméra est nécessaire pour scanner les codes QR lors de l'ajout de comptes 2FA."
           }
         },
         "ja" : {
@@ -110,7 +110,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID vous permet de déverrouiller Keya Authenticator sans saisir votre PIN à chaque fois."
+            "value" : "Face ID vous permet de déverrouiller Keya Authenticator sans saisir votre code PIN à chaque fois."
           }
         },
         "ja" : {
@@ -157,37 +157,37 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo Library access is used to scan 2FA QR codes saved as images."
+            "value" : "Photo Library access lets Keya scan 2FA QR codes saved as images."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la Fototeca se usa para escanear códigos QR de 2FA guardados como imágenes."
+            "value" : "Keya usa el acceso a la Fototeca para escanear códigos QR de 2FA guardados como imágenes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accès à la Photothèque sert à scanner les QR codes 2FA enregistrés en tant qu'images."
+            "value" : "L'accès à la Photothèque permet de scanner les codes QR 2FA enregistrés sous forme d'images."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画像として保存された2FAのQRコードをスキャンするため、写真ライブラリへのアクセスを使用します。"
+            "value" : "画像として保存された2FAのQRコードをスキャンするため、写真ライブラリにアクセスします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미지로 저장된 2FA QR 코드를 스캔하는 데 사진 보관함 접근 권한을 사용합니다."
+            "value" : "이미지로 저장된 2FA QR 코드를 스캔하려면 사진 보관함에 접근해야 합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso à Fototeca é usado para escanear QR codes de 2FA salvos como imagens."
+            "value" : "O Keya usa o acesso à Fototeca para escanear QR codes de 2FA salvos como imagens."
           }
         },
         "ru" : {

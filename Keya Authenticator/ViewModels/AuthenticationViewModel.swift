@@ -65,8 +65,10 @@ final class AuthenticationViewModel {
         }
         ClipboardManager.shared.provideHapticFeedback(.success)
         if result == .successBiometricChanged {
-            biometricChangeNotice = BiometricChangeNotice(biometricsAvailable: authenticationManager
-                .isBiometricAvailable)
+            biometricChangeNotice = BiometricChangeNotice(
+                biometricsAvailable: authenticationManager.isBiometricAvailable,
+                usesFaceID: authenticationManager.usesFaceID
+            )
             settings.useBiometricAuthentication = false
             settings.biometricActivated = false
             authenticationManager.clearBiometricFingerprint()

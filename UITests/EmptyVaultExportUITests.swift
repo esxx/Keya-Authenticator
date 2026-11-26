@@ -13,7 +13,7 @@ final class EmptyVaultExportUITests: KeyaUITestCase {
         for label in ["Export as JSON", "Export as encrypted JSON", "Export as QR code"] {
             XCTAssertFalse(button(containing: label).isEnabled, "\(label) should be disabled\n\(app.debugDescription)")
         }
-        XCTAssertTrue(app.staticTexts["Add some tokens first before exporting a backup"].exists,
+        XCTAssertTrue(app.staticTexts["Add some tokens before exporting a backup"].exists,
                       "The reason is shown on the screen\n\(app.debugDescription)")
 
         json.tap()

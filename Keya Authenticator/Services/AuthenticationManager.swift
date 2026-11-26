@@ -30,6 +30,10 @@ final class AuthenticationManager {
         Self.biometryType == .faceID ? "faceid" : "touchid"
     }
 
+    var usesFaceID: Bool {
+        Self.biometryType == .faceID
+    }
+
     // MARK: - System Biometric Lockout Check
 
     var isSystemBiometricLockedOut: Bool {

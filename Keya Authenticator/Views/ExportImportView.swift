@@ -177,7 +177,7 @@ struct TokenTransferView: View {
                 detail: "otpauth-migration:// (compatible with Google Authenticator, Aegis, 2FAS, Raivo...)"
             )
             .listRowBackground(Constants.Colors.rowBackground)
-        } header: { Text("Notes").textCase(.uppercase) }
+        } header: { Text("Good to know").textCase(.uppercase) }
     }
 
     private func noteRow(
