@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datenschutzerklärung | Keya Authenticator</title>
+  <meta name="description" content="Datenschutzerklärung von Keya Authenticator. Wir erheben keine personenbezogenen Daten." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <img class="app-icon" src="icon.png" alt="Keya Authenticator" />
+    Keya Authenticator
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#features">Funktionen</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="terms.html">Nutzungsbedingungen</a></li>
+  </ul>
+</nav>
+
+<article class="prose">
+  <div class="lang-switcher">
+    <a href="privacy.html">English</a>
+    <a href="privacy-fr.html">Français</a>
+    <a href="privacy-ko.html">한국어</a>
+    <a href="privacy-ja.html">日本語</a>
+    <a href="privacy-pt-BR.html">Português (Brasil)</a>
+    <a href="privacy-es.html">Español</a>
+    <a href="privacy-de.html" class="active">Deutsch</a>
+    <a href="privacy-ru.html">Русский</a>
+    <a href="privacy-zh-Hans.html">简体中文</a>
+  </div>
+  <h1>Datenschutzerklärung</h1>
+  <span class="meta">Gültig ab: 19. November 2026</span>
+
+  <div class="callout">
+    <strong>Kurz gesagt:</strong> Keya Authenticator erhebt keine personenbezogenen Daten.
+    Nichts, was Sie in der App eingeben oder erzeugen, verlässt jemals Ihr Gerät.
+  </div>
+
+  <h2>1. Keine Datenerhebung</h2>
+  <p>Keya Authenticator erhebt, übermittelt, speichert oder teilt keinerlei personenbezogene Daten.
+  Die App hat keine Berechtigung für den Netzwerkzugriff und kann sich nicht mit dem Internet
+  verbinden.</p>
+
+  <h2>2. Was auf Ihrem Gerät bleibt</h2>
+  <p>Folgende Daten werden ausschließlich lokal auf Ihrem Gerät gespeichert:</p>
+  <ul>
+    <li><strong>Geheime 2FA-Schlüssel</strong>: Sie werden im iOS-Schlüsselbund mit dem Attribut
+    <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code> gespeichert. Solange der Bildschirm gesperrt ist,
+    lassen sie sich nicht auslesen, und in iCloud- oder iTunes-Backups sind sie nicht enthalten.</li>
+    <li><strong>App-Einstellungen</strong>: Erscheinungsbild und Sortierung werden in UserDefaults
+    gespeichert, die Einstellungen für App-Sperre, Face ID und automatische Sperre im Schlüsselbund.
+    An keinem der beiden Orte liegen geheime Schlüssel.</li>
+    <li><strong>PIN-Hash</strong>: Er wird mit PBKDF2-HMAC-SHA256 und 100.000 Iterationen berechnet
+    und im Schlüsselbund gespeichert. Ihre PIN selbst wird nie im Klartext gespeichert.</li>
+  </ul>
+
+  <h2>3. Keine SDKs von Drittanbietern</h2>
+  <p>Keya Authenticator enthält keine SDKs für Analyse, Werbung oder Absturzberichte und auch sonst
+  keine SDKs von Drittanbietern. Die App nutzt ausschließlich Systemframeworks von Apple
+  (CryptoKit, LocalAuthentication, Security, StoreKit).</p>
+
+  <h2>4. In-App-Käufe</h2>
+  <p>Die freiwillige Trinkgeldkasse in der App läuft über Apples StoreKit-Framework. Die Zahlung
+  wickelt Apple vollständig ab. Durch ein Trinkgeld erhält Keya Authenticator weder Zahlungsdaten
+  noch Angaben, mit denen sich Ihre Person bestimmen ließe.</p>
+
+  <h2>5. Kamera und Fotomediathek</h2>
+  <p>Die App bittet nur dann um Zugriff auf die Kamera, wenn Sie einen QR-Code scannen möchten.
+  Um Zugriff auf die Fotomediathek bittet sie nur, wenn Sie einen QR-Code aus einem gespeicherten
+  Bild importieren möchten. Die App speichert und überträgt weder das Kamerabild noch Bilder aus der Mediathek.</p>
+
+  <h2>6. Face ID / Touch ID</h2>
+  <p>Die biometrische Prüfung übernimmt vollständig iOS. Keya Authenticator hat zu keinem Zeitpunkt
+  Zugriff auf Ihre biometrischen Daten. Die App erfährt vom Betriebssystem nur, ob die Prüfung
+  erfolgreich war oder nicht.</p>
+
+  <h2>7. Open Source</h2>
+  <p>Keya Authenticator ist vollständig Open Source und steht unter der
+  <a href="https://github.com/esxx/Keya-Authenticator/blob/main/LICENSE">GPL-v3-Lizenz</a>.
+  Jeder kann den gesamten Quellcode prüfen und diese Angaben selbst nachvollziehen.</p>
+
+  <h2>8. Datenschutz bei Kindern</h2>
+  <p>Keya Authenticator erhebt von niemandem Daten, auch nicht von Kindern unter 13 Jahren.
+  Es gibt schlicht nichts zu erheben.</p>
+
+  <h2>9. Änderungen dieser Datenschutzerklärung</h2>
+  <p>Ändert sich diese Datenschutzerklärung, wird die neue Fassung unter derselben Adresse mit
+  einem neuen Gültigkeitsdatum veröffentlicht. Da keine Daten erhoben werden, sind wesentliche
+  Änderungen unwahrscheinlich.</p>
+
+  <h2>10. Kontakt</h2>
+  <p>Bei Fragen zu dieser Datenschutzerklärung
+  <a href="https://github.com/esxx/Keya-Authenticator/issues">erstellen Sie ein Issue auf GitHub</a>
+  oder schreiben Sie an <a href="mailto:KeyaAuthenticator@exx.ee">KeyaAuthenticator@exx.ee</a>.</p>
+</article>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="index.html">Startseite</a></li>
+    <li><a href="privacy-de.html">Datenschutzerklärung</a></li>
+    <li><a href="terms.html">Nutzungsbedingungen</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="https://github.com/esxx/Keya-Authenticator">GitHub</a></li>
+  </ul>
+  <p>© 2026 Eldar SHAIDULLIN · Veröffentlicht unter der GPL v3</p>
+</footer>
+
+</body>
+</html>

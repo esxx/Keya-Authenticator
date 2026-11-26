@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 | Keya Authenticator</title>
+  <meta name="description" content="Keya Authenticator 隐私政策。我们不收集任何个人数据。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <img class="app-icon" src="icon.png" alt="Keya Authenticator" />
+    Keya Authenticator
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#features">功能</a></li>
+    <li><a href="faq.html">常见问题</a></li>
+    <li><a href="terms.html">使用条款</a></li>
+  </ul>
+</nav>
+
+<article class="prose">
+  <div class="lang-switcher">
+    <a href="privacy.html">English</a>
+    <a href="privacy-fr.html">Français</a>
+    <a href="privacy-ko.html">한국어</a>
+    <a href="privacy-ja.html">日本語</a>
+    <a href="privacy-pt-BR.html">Português (Brasil)</a>
+    <a href="privacy-es.html">Español</a>
+    <a href="privacy-de.html">Deutsch</a>
+    <a href="privacy-ru.html">Русский</a>
+    <a href="privacy-zh-Hans.html" class="active">简体中文</a>
+  </div>
+  <h1>隐私政策</h1>
+  <span class="meta">生效日期：2026年11月19日</span>
+
+  <div class="callout">
+    <strong>简而言之：</strong>Keya Authenticator 不收集任何个人数据。
+    你输入或生成的任何内容都不会离开你的设备。
+  </div>
+
+  <h2>1. 不收集数据</h2>
+  <p>Keya Authenticator 不会收集、传输、存储或分享任何个人信息。此应用没有网络权限，
+  无法连接互联网。</p>
+
+  <h2>2. 仅保存在你设备上的数据</h2>
+  <p>以下数据仅存储在你的设备本地：</p>
+  <ul>
+    <li><strong>2FA 密钥</strong>：存储在 iOS 钥匙串中，访问属性为
+    <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>。屏幕锁定时无法读取，
+    也不会包含在 iCloud 或 iTunes 备份中。</li>
+    <li><strong>应用设置</strong>：外观和排序方式存储在 UserDefaults 中，应用锁、面容 ID
+    和自动锁定的设置则存储在钥匙串中。这两处都不包含密钥。</li>
+    <li><strong>PIN 码哈希值</strong>：使用 PBKDF2-HMAC-SHA256 经 100,000 次迭代计算得出，
+    存储在钥匙串中。你的 PIN 码绝不会以明文形式保存。</li>
+  </ul>
+
+  <h2>3. 不含第三方 SDK</h2>
+  <p>Keya Authenticator 不包含任何用于分析、广告或崩溃报告的 SDK，也不包含其他任何第三方 SDK。
+  应用只使用 Apple 提供的系统框架（CryptoKit、LocalAuthentication、Security、StoreKit）。</p>
+
+  <h2>4. App 内购买</h2>
+  <p>应用内的打赏完全自愿，通过 Apple 的 StoreKit 框架进行，付款全程由 Apple 处理。
+  你打赏后，Keya Authenticator 不会收到任何付款信息，也不会收到任何能识别你个人身份的信息。</p>
+
+  <h2>5. 相机与照片图库</h2>
+  <p>只有在你要扫描二维码时，应用才会请求访问相机；只有在你要从已保存的图片中导入二维码时，
+  才会请求访问照片图库。应用不会保存或传输相机画面及任何图片。</p>
+
+  <h2>6. 面容 ID / 触控 ID</h2>
+  <p>生物识别验证完全由 iOS 处理。Keya Authenticator 始终无法访问你的生物识别数据，
+  只会从系统收到“成功”或“失败”的验证结果。</p>
+
+  <h2>7. 开源</h2>
+  <p>Keya Authenticator 完全开源，采用
+  <a href="https://github.com/esxx/Keya-Authenticator/blob/main/LICENSE">GPL v3 许可证</a>。
+  任何人都可以查看全部源代码，核实以上说明。</p>
+
+  <h2>8. 儿童隐私</h2>
+  <p>Keya Authenticator 不收集任何人的数据，其中也包括 13 岁以下的儿童。本来就没有任何数据可收集。</p>
+
+  <h2>9. 本政策的变更</h2>
+  <p>如本政策有所变更，更新后的版本将发布在此网址，并注明新的生效日期。由于我们不收集任何数据，
+  本政策不太可能发生实质性变更。</p>
+
+  <h2>10. 联系我们</h2>
+  <p>如对本政策有任何疑问，请
+  <a href="https://github.com/esxx/Keya-Authenticator/issues">在 GitHub 上提交 issue</a>，
+  或发送邮件至 <a href="mailto:KeyaAuthenticator@exx.ee">KeyaAuthenticator@exx.ee</a>。</p>
+</article>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="privacy-zh-Hans.html">隐私政策</a></li>
+    <li><a href="terms.html">使用条款</a></li>
+    <li><a href="faq.html">常见问题</a></li>
+    <li><a href="https://github.com/esxx/Keya-Authenticator">GitHub</a></li>
+  </ul>
+  <p>© 2026 Eldar SHAIDULLIN · 依据 GPL v3 许可证发布</p>
+</footer>
+
+</body>
+</html>

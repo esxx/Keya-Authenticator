@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Политика конфиденциальности | Keya Authenticator</title>
+  <meta name="description" content="Политика конфиденциальности Keya Authenticator. Мы не собираем персональные данные." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <img class="app-icon" src="icon.png" alt="Keya Authenticator" />
+    Keya Authenticator
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#features">Возможности</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="terms.html">Условия использования</a></li>
+  </ul>
+</nav>
+
+<article class="prose">
+  <div class="lang-switcher">
+    <a href="privacy.html">English</a>
+    <a href="privacy-fr.html">Français</a>
+    <a href="privacy-ko.html">한국어</a>
+    <a href="privacy-ja.html">日本語</a>
+    <a href="privacy-pt-BR.html">Português (Brasil)</a>
+    <a href="privacy-es.html">Español</a>
+    <a href="privacy-de.html">Deutsch</a>
+    <a href="privacy-ru.html" class="active">Русский</a>
+    <a href="privacy-zh-Hans.html">简体中文</a>
+  </div>
+  <h1>Политика конфиденциальности</h1>
+  <span class="meta">Действует с 19 ноября 2026 г.</span>
+
+  <div class="callout">
+    <strong>Коротко:</strong> Keya Authenticator не собирает персональные данные.
+    Ничего из того, что вы вводите или создаёте в приложении, не покидает ваше устройство.
+  </div>
+
+  <h2>1. Данные не собираются</h2>
+  <p>Keya Authenticator не собирает, не передаёт, не хранит и никому не предоставляет персональные
+  данные. У приложения нет разрешения на доступ к сети, поэтому подключиться к интернету оно
+  не может.</p>
+
+  <h2>2. Что остаётся на вашем устройстве</h2>
+  <p>Следующие данные хранятся только на вашем устройстве:</p>
+  <ul>
+    <li><strong>Секретные ключи 2FA</strong> хранятся в связке ключей iOS с атрибутом
+    <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>. Пока экран заблокирован, прочитать
+    их нельзя, а в резервные копии iCloud и iTunes они не попадают.</li>
+    <li><strong>Настройки приложения</strong> хранятся в двух местах: тему оформления и порядок сортировки
+    приложение записывает в UserDefaults, а настройки блокировки приложения, Face ID
+    и автоблокировки сохраняет в связке ключей. Секретных ключей нет ни в одном из этих хранилищ.</li>
+    <li><strong>Хеш PIN-кода</strong> вычисляется по алгоритму PBKDF2-HMAC-SHA256 со 100&nbsp;000 итераций
+    и хранится в связке ключей. Сам PIN-код в открытом виде нигде не сохраняется.</li>
+  </ul>
+
+  <h2>3. Сторонние SDK не используются</h2>
+  <p>В Keya Authenticator нет SDK для аналитики, рекламы или отчётов о сбоях, как и любых других
+  сторонних SDK. Приложение использует только системные фреймворки Apple (CryptoKit,
+  LocalAuthentication, Security, StoreKit).</p>
+
+  <h2>4. Встроенные покупки</h2>
+  <p>Поддержать приложение можно по желанию. Платёж проходит через фреймворк Apple StoreKit,
+  и обрабатывает его целиком Apple. Keya Authenticator при этом не получает ни платёжных данных,
+  ни сведений, по которым можно установить вашу личность.</p>
+
+  <h2>5. Камера и медиатека</h2>
+  <p>Доступ к камере приложение запрашивает только когда вы решите отсканировать QR-код. Доступ
+  к медиатеке оно запрашивает, только если вы импортируете QR-код из сохранённого изображения.
+  Приложение не сохраняет и никуда не передаёт ни изображение с камеры, ни какие-либо изображения.</p>
+
+  <h2>6. Face ID / Touch ID</h2>
+  <p>Биометрическую проверку целиком выполняет iOS. Keya Authenticator никогда не получает
+  доступа к вашим биометрическим данным. Система сообщает приложению только одно: прошла
+  проверка или нет.</p>
+
+  <h2>7. Открытый исходный код</h2>
+  <p>Исходный код Keya Authenticator полностью открыт и распространяется по
+  <a href="https://github.com/esxx/Keya-Authenticator/blob/main/LICENSE">лицензии GPL v3</a>.
+  Любой желающий может изучить его целиком и сам проверить всё, что сказано на этой странице.</p>
+
+  <h2>8. Данные детей</h2>
+  <p>Keya Authenticator ни у кого не собирает данные, в том числе у детей младше 13 лет.
+  Собирать здесь попросту нечего.</p>
+
+  <h2>9. Изменения политики</h2>
+  <p>Если политика изменится, новая редакция будет опубликована по этому же адресу с новой датой
+  вступления в силу. Поскольку приложение не собирает данные, существенные изменения маловероятны.</p>
+
+  <h2>10. Контакты</h2>
+  <p>Если у вас есть вопросы по этой политике,
+  <a href="https://github.com/esxx/Keya-Authenticator/issues">создайте issue на GitHub</a>
+  или напишите на <a href="mailto:KeyaAuthenticator@exx.ee">KeyaAuthenticator@exx.ee</a>.</p>
+</article>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="index.html">Главная</a></li>
+    <li><a href="privacy-ru.html">Политика конфиденциальности</a></li>
+    <li><a href="terms.html">Условия использования</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="https://github.com/esxx/Keya-Authenticator">GitHub</a></li>
+  </ul>
+  <p>© 2026 Eldar SHAIDULLIN · Распространяется по лицензии GPL v3</p>
+</footer>
+
+</body>
+</html>
