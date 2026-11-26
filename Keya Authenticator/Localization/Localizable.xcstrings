@@ -3408,6 +3408,58 @@
         }
       }
     },
+    "Choose any 6 digits just for Keya. This isn't your iPhone passcode. Remember this PIN: if you forget it, the only way back in is to erase Keya's data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie eine beliebige 6-stellige PIN, die nur für Keya gilt. Das ist nicht Ihr iPhone-Code. Merken Sie sich die PIN gut: Wenn Sie sie vergessen, kommen Sie nur wieder in die App, indem Sie die Daten von Keya löschen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PIN de 6 dígitos es solo para Keya y puedes elegir el que quieras. No es el código de tu iPhone. Memorízalo: si lo olvidas, la única forma de volver a entrar es borrar los datos de Keya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code PIN à 6 chiffres, que vous choisissez librement, est réservé à Keya. Ce n'est pas le code de votre iPhone. Retenez-le bien : si vous l'oubliez, vous ne pourrez retrouver l'accès qu'en effaçant les données de Keya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keya専用のPINとして、好きな6桁の数字を決めてください。iPhoneのパスコードとは別のものです。忘れてしまうとKeyaのデータを消去するしかなくなるため、必ず覚えておいてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keya에서만 쓸 6자리 숫자를 자유롭게 정하세요. iPhone 암호와는 다릅니다. 꼭 기억해 두세요. 잊어버리면 Keya의 데이터를 지우는 것 외에는 다시 사용할 방법이 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PIN de 6 dígitos é só do Keya, e você pode escolher os números que quiser. Não é o código do seu iPhone. Memorize o PIN: se esquecer, a única forma de voltar a entrar é apagar os dados do Keya."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Придумайте любые 6 цифр. Этот PIN-код нужен только для Keya, и это не код-пароль iPhone. Запомните его: если забудете, вернуться в приложение можно будет, только стерев данные Keya."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 Keya 单独设置一个 6 位数 PIN 码，数字可随意选择。这不是你的 iPhone 密码。请务必记住：一旦忘记，只有抹掉 Keya 的数据才能重新使用。"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "de" : {
@@ -3560,6 +3612,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认"
+          }
+        }
+      }
+    },
+    "Confirm it's you to erase Keya's data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigen Sie Ihre Identität, um die Daten von Keya zu löschen"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que eres tú para borrar los datos de Keya"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmez votre identité pour effacer les données de Keya"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyaのデータを消去するため、本人確認を行います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keya의 데이터를 지우려면 본인 확인이 필요합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirme que é você para apagar os dados do Keya"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердите, что это вы, чтобы стереть данные Keya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要验证你的身份才能抹掉 Keya 的数据"
           }
         }
       }
@@ -3722,6 +3826,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复制"
+          }
+        }
+      }
+    },
+    "Copy the secret key?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geheimen Schlüssel kopieren?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Copiar la clave secreta?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la clé secrète ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シークレットキーをコピーしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀 키를 복사하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar a chave secreta?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать секретный ключ?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制密钥？"
           }
         }
       }
@@ -3994,6 +4150,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取文件"
+          }
+        }
+      }
+    },
+    "Couldn't erase Keya's data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Daten von Keya konnten nicht gelöscht werden"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron borrar los datos de Keya"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'effacer les données de Keya"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyaのデータを消去できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keya의 데이터를 지울 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível apagar os dados do Keya"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось стереть данные Keya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法抹掉 Keya 的数据"
           }
         }
       }
@@ -5414,6 +5622,110 @@
         }
       }
     },
+    "Erase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стереть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抹掉"
+          }
+        }
+      }
+    },
+    "Erase Keya's data?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten von Keya löschen?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar los datos de Keya?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les données de Keya ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyaのデータを消去しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keya의 데이터를 지우시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar os dados do Keya?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стереть данные Keya?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抹掉 Keya 的数据？"
+          }
+        }
+      }
+    },
     "example.com" : {
 
     },
@@ -6106,6 +6418,58 @@
         }
       }
     },
+    "Forgot PIN?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN vergessen?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Olvidaste tu PIN?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code PIN oublié ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PINをお忘れですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN을 잊으셨나요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esqueceu o PIN?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забыли PIN-код?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘记 PIN 码？"
+          }
+        }
+      }
+    },
     "Free forever. No ads, no subscription. Tips keep the app alive." : {
       "localizations" : {
         "de" : {
@@ -6749,49 +7113,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falsches Passwort. Prüfen Sie es und versuchen Sie es erneut."
+            "value" : "Dieses Backup konnte nicht geöffnet werden. Prüfen Sie das Passwort. Wenn es stimmt, ist die Datei möglicherweise beschädigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup couldn't be opened. Check the password. If it's right, the file may be damaged."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contraseña incorrecta. Revísala e inténtalo de nuevo."
+            "value" : "No se pudo abrir este respaldo. Revisa la contraseña. Si es correcta, puede que el archivo esté dañado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mot de passe incorrect. Veuillez vérifier votre mot de passe et réessayer."
+            "value" : "Impossible d'ouvrir cette sauvegarde. Vérifiez le mot de passe. S'il est correct, le fichier est peut-être endommagé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードが正しくありません。確認してもう一度お試しください。"
+            "value" : "このバックアップを開けませんでした。パスワードを確認してください。パスワードが正しい場合は、ファイルが破損している可能性があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비밀번호가 올바르지 않습니다. 비밀번호를 확인하고 다시 시도하세요."
+            "value" : "이 백업을 열 수 없습니다. 비밀번호를 확인하세요. 비밀번호가 맞다면 파일이 손상되었을 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senha incorreta. Verifique sua senha e tente novamente."
+            "value" : "Não foi possível abrir este backup. Verifique a senha. Se ela estiver certa, o arquivo pode estar danificado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неверный пароль. Проверьте его и попробуйте ещё раз."
+            "value" : "Не удалось открыть резервную копию. Проверьте пароль. Если он верный, возможно, файл повреждён."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "密码不正确。请检查后重试。"
+            "value" : "无法打开此备份。请检查密码。如果密码无误，文件可能已损坏。"
           }
         }
       }
@@ -10980,6 +11350,58 @@
         }
       }
     },
+    "Set a passcode on your iPhone first. Keya erases its data only after your iPhone confirms it's you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legen Sie zuerst einen Code für Ihr iPhone fest. Keya löscht die Daten erst, nachdem Ihr iPhone Ihre Identität bestätigt hat."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero activa un código en tu iPhone. Keya solo borra sus datos después de que tu iPhone confirme que eres tú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définissez d'abord un code pour votre iPhone. Keya n'efface ses données qu'une fois votre identité confirmée par votre iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先にiPhoneのパスコードを設定してください。Keyaのデータは、iPhoneで本人確認ができた場合にのみ消去されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 iPhone 암호를 설정하세요. Keya는 iPhone에서 본인 확인을 마친 후에만 데이터를 지웁니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro, defina um código para o seu iPhone. O Keya só apaga os dados depois que o iPhone confirma que é você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала задайте код-пароль для iPhone. Keya стирает свои данные только после того, как iPhone подтвердит, что это вы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先为 iPhone 设置密码。只有在 iPhone 确认是你本人后，Keya 才会抹掉数据。"
+          }
+        }
+      }
+    },
     "Set password" : {
       "localizations" : {
         "de" : {
@@ -12022,6 +12444,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取该文件。请尝试重新选择。"
+          }
+        }
+      }
+    },
+    "The secret key stays on the clipboard for 30 seconds, and other apps can read it during that time. Anyone who has this key can generate your codes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der geheime Schlüssel bleibt 30 Sekunden lang in der Zwischenablage, und in dieser Zeit können andere Apps ihn lesen. Wer diesen Schlüssel hat, kann Ihre Codes erzeugen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave secreta permanecerá 30 segundos en el portapapeles y, durante ese tiempo, otras apps podrán leerla. Cualquier persona que tenga esta clave puede generar tus códigos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé secrète reste 30 secondes dans le presse-papiers, et d'autres apps peuvent la lire pendant ce temps. Toute personne qui possède cette clé peut générer vos codes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シークレットキーは30秒間クリップボードに残り、その間はほかのアプリからも読み取れます。このキーがあれば、誰でもコードを生成できてしまいます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀 키는 30초 동안 클립보드에 남아 있으며, 그동안 다른 앱이 읽을 수 있습니다. 이 키만 있으면 누구나 코드를 생성할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave secreta fica na Área de Transferência por 30 segundos, e outros apps podem lê-la nesse período. Qualquer pessoa com essa chave pode gerar seus códigos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секретный ключ останется в буфере обмена на 30 секунд, и всё это время другие приложения смогут его прочитать. Тот, у кого есть этот ключ, сможет генерировать ваши коды."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥会在剪贴板中保留 30 秒，在此期间其他应用可以读取它。任何人拿到此密钥，都能生成你的验证码。"
           }
         }
       }
@@ -13550,6 +14024,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "网站"
+          }
+        }
+      }
+    },
+    "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Ihre PIN gelangen Sie nur wieder in Keya, indem Sie alle Daten der App löschen, einschließlich aller Tokens. Vorher bestätigt Ihr iPhone Ihre Identität. Wenn Sie ein Backup haben, können Sie es importieren, nachdem Sie eine neue PIN festgelegt haben."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin tu PIN, la única forma de volver a entrar a Keya es borrar todos sus datos, tokens incluidos. Antes de borrarlos, tu iPhone confirmará que eres tú. Si tienes un respaldo, podrás importarlo después de crear un PIN nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans votre code PIN, le seul moyen de retrouver l'accès à Keya est d'effacer toutes ses données, y compris tous vos jetons. Votre iPhone vérifie d'abord qu'il s'agit bien de vous. Si vous avez une sauvegarde, vous pourrez l'importer après avoir défini un nouveau code PIN."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PINを忘れた場合、Keyaを再び使うには、トークンを含むすべてのデータを消去するしかありません。消去の前に、iPhoneで本人確認を行います。バックアップがあれば、新しいPINを設定したあとでインポートできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN 없이 Keya를 다시 사용하려면 모든 토큰을 포함해 Keya의 데이터를 모두 지워야 합니다. 지우기 전에 iPhone에서 본인 확인을 진행합니다. 백업이 있다면 새 PIN을 설정한 후 가져올 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem o seu PIN, a única forma de voltar a entrar no Keya é apagar todos os dados do app, inclusive os tokens. Antes disso, o iPhone confirma que é você. Se você tiver um backup, poderá importá-lo depois de definir um novo PIN."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без PIN-кода вернуться в Keya можно только одним способом: стереть все данные приложения вместе со всеми токенами. Перед этим iPhone подтвердит, что это вы. Если у вас есть резервная копия, её можно будет импортировать, когда вы зададите новый PIN-код."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果忘记了 PIN 码，只有抹掉 Keya 的所有数据（包括所有令牌）才能重新使用。抹掉前，iPhone 会先确认是你本人。如果你有备份，可以在设置新的 PIN 码后导入。"
           }
         }
       }

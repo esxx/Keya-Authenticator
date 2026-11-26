@@ -118,7 +118,7 @@ struct AuthenticationView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone passcode confirms it's you. If you have a backup, you can import it after you set a new PIN."
+                "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN."
             )
         }
         .alert("Couldn't erase Keya's data", isPresented: Binding(

@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 @main
 struct AppEntry: App {
@@ -125,7 +124,7 @@ struct PINSetupView: View {
             )
 
             Text(
-                "Choose any 6 digits just for Keya. This isn't your iPhone passcode. Remember it: if you forget it, the only way back in is to erase Keya's data."
+                "Choose any 6 digits just for Keya. This isn't your iPhone passcode. Remember this PIN: if you forget it, the only way back in is to erase Keya's data."
             )
             .font(.footnote)
             .foregroundColor(.secondary)

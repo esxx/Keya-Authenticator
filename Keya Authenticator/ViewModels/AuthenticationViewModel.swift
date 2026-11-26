@@ -1,6 +1,5 @@
 import Foundation
 import LocalAuthentication
-import SwiftUI
 
 @Observable
 final class AuthenticationViewModel {
@@ -40,7 +39,7 @@ final class AuthenticationViewModel {
         }
         if error.code == .passcodeNotSet {
             forgotPINMessage = String(
-                localized: "Set a passcode for your iPhone first. Keya erases its data only after your iPhone passcode confirms it's you."
+                localized: "Set a passcode on your iPhone first. Keya erases its data only after your iPhone confirms it's you."
             )
         }
     }
