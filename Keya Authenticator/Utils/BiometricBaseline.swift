@@ -8,4 +8,11 @@ enum BiometricBaseline {
         guard let current else { return true }
         return stored != current
     }
+
+    static func hasChanged(stored: Data?, current: Data?, lockedOut: Bool) -> Bool {
+        if lockedOut, current == nil {
+            return false
+        }
+        return hasChanged(stored: stored, current: current)
+    }
 }

@@ -20,4 +20,13 @@ final class BiometricBaselineTests: XCTestCase {
     func testUnreadableStateIsAChange() {
         XCTAssertTrue(BiometricBaseline.hasChanged(stored: stored, current: nil))
     }
+
+    func testLockoutStillComparesAReadableState() {
+        XCTAssertTrue(BiometricBaseline.hasChanged(stored: stored, current: Data([4]), lockedOut: true))
+        XCTAssertFalse(BiometricBaseline.hasChanged(stored: stored, current: stored, lockedOut: true))
+    }
+
+    func testLockoutWithoutReadableStateIsNotAChange() {
+        XCTAssertFalse(BiometricBaseline.hasChanged(stored: stored, current: nil, lockedOut: true))
+    }
 }

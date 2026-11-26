@@ -73,10 +73,14 @@ final class AuthenticationManager {
     }
 
     var hasBiometricFingerprintChanged: Bool {
-        guard !isSystemBiometricLockedOut else { return false }
+        let ctx = LAContext()
+        var error: NSError?
+        let available = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        let lockedOut = !available && (error as? LAError)?.code == .biometryLockout
         return BiometricBaseline.hasChanged(
             stored: KeychainManager.loadBiometricFingerprint(),
-            current: currentBiometricDomainState()
+            current: available || lockedOut ? ctx.domainState.biometry.stateHash : nil,
+            lockedOut: lockedOut
         )
     }
 

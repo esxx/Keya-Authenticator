@@ -59,9 +59,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         let context = LAContext()
         var error: NSError?
         let available = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
-        if !available, (error as? LAError)?.code == .biometryLockout {
-            return false
-        }
+        let lockedOut = !available && (error as? LAError)?.code == .biometryLockout
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
@@ -73,7 +71,8 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         let stored = SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess ? result as? Data : nil
         return BiometricBaseline.hasChanged(
             stored: stored,
-            current: available ? context.domainState.biometry.stateHash : nil
+            current: available || lockedOut ? context.domainState.biometry.stateHash : nil,
+            lockedOut: lockedOut
         )
     }
 
