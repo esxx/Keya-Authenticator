@@ -1,5 +1,3 @@
-import Foundation
-
 enum ReviewPrompt {
     static let minimumActiveDays = 5
     static let minimumTokens = 2

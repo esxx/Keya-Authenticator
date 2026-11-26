@@ -1,6 +1,5 @@
 import Accessibility
 import LocalAuthentication
-import SwiftUI
 
 @Observable
 final class AppLockSettingsViewModel {

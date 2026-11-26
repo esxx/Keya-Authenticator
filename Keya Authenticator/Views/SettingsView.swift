@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @ScaledMetric(relativeTo: .body) private var iconBox: CGFloat = 28

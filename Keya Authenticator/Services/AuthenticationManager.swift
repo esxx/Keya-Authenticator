@@ -1,6 +1,4 @@
-import Combine
 import LocalAuthentication
-import SwiftUI
 
 @Observable
 final class AuthenticationManager {

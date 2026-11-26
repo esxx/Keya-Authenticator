@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct MainContentView: View {
     @ScaledMetric(relativeTo: .caption) private var toastIconSize: CGFloat = 13

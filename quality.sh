@@ -14,11 +14,12 @@ BUILD=(xcodebuild
     -configuration Release
     CODE_SIGNING_REQUIRED=NO
     CODE_SIGN_IDENTITY=""
-    build)
+    clean build)
+BUILD_LOG="$(mktemp -t keya-build)"
 if command -v xcpretty &>/dev/null; then
-    "${BUILD[@]}" | xcpretty --color
+    "${BUILD[@]}" | tee "$BUILD_LOG" | xcpretty --color
 else
-    "${BUILD[@]}"
+    "${BUILD[@]}" | tee "$BUILD_LOG"
 fi
 
 echo ""
@@ -28,6 +29,17 @@ if command -v swiftlint &>/dev/null; then
 else
     echo "  swiftlint not found, skipping (brew install swiftlint)"
 fi
+
+echo ""
+echo "==> SwiftLint analyze (unused imports, advisory)…"
+if command -v swiftlint &>/dev/null; then
+    UNUSED=$(swiftlint analyze --compiler-log-path "$BUILD_LOG" --only-rule unused_import --quiet 2>/dev/null || true)
+    if [ -n "$UNUSED" ]; then
+        echo "$UNUSED"
+        echo "WARN: the analyzer reports unused imports; confirm each by removing it and rebuilding (SwiftUI re-exports UIKit, so some are false)"
+    fi
+fi
+rm -f "$BUILD_LOG"
 
 echo ""
 echo "==> SwiftFormat…"

@@ -1,4 +1,3 @@
-import CommonCrypto
 import Foundation
 import LocalAuthentication
 import Security

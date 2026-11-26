@@ -12,11 +12,6 @@ final class QRCodeGenerator {
 
     // MARK: - QR Code Generation
 
-    static func generateQRCode(from token: Token) -> UIImage? {
-        let uri = generateOTPAuthURI(from: token)
-        return generateQRCode(from: uri)
-    }
-
     static func generateQRCode(
         from string: String,
         correctionLevel: String = "H"
