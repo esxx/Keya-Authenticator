@@ -96,4 +96,14 @@ enum KeychainManager {
         }
         return query
     }
+
+    // MARK: - Test Failure Injection
+
+    #if DEBUG
+        static var testFailSaveTokenIDs: Set<UUID> = []
+
+        static var testFailDeleteAfterCount: Int?
+
+        static var testFailSaveLockoutState = false
+    #endif
 }

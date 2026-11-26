@@ -6,6 +6,11 @@ import Security
 
 extension KeychainManager {
     static func saveToken(_ token: Token) throws {
+        #if DEBUG
+            if testFailSaveTokenIDs.contains(token.id) {
+                throw TokenError.keychainError(String(localized: "Your token couldn't be saved. Please try again."))
+            }
+        #endif
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let tokenData = try encoder.encode(token)
@@ -111,6 +116,9 @@ extension KeychainManager {
         }
 
         let reserved = Token.reservedKeychainAccounts
+        #if DEBUG
+            var deletedCount = 0
+        #endif
         for item in items {
             guard let account = item[kSecAttrAccount as String] as? String,
                   !reserved.contains(account)
@@ -124,6 +132,14 @@ extension KeychainManager {
             guard status == errSecSuccess || status == errSecItemNotFound else {
                 throw TokenError.keychainError(String(localized: "Your tokens couldn't be deleted. Please try again."))
             }
+            #if DEBUG
+                deletedCount += 1
+                if let limit = testFailDeleteAfterCount, deletedCount >= limit {
+                    throw TokenError.keychainError(
+                        String(localized: "Your tokens couldn't be deleted. Please try again.")
+                    )
+                }
+            #endif
         }
     }
 }

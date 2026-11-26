@@ -121,6 +121,11 @@ extension KeychainManager {
     // MARK: - Lockout State
 
     static func saveLockoutState(_ state: LockoutState, account: String = "pin_lockout_state") throws {
+        #if DEBUG
+            if testFailSaveLockoutState {
+                throw TokenError.keychainError(String(localized: "Security state couldn't be saved. Please try again."))
+            }
+        #endif
         let encoded = try JSONEncoder().encode(state)
 
         let query: [String: Any] = [
