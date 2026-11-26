@@ -49,7 +49,8 @@ struct AppEntry: App {
                         AuthenticationView(
                             authenticationManager: authenticationManager,
                             settings: settings,
-                            onUnlock: { appViewModel.completeUnlock() }
+                            onUnlock: { appViewModel.completeUnlock() },
+                            onResetRequested: { try appViewModel.resetEverything() }
                         )
                     }
 

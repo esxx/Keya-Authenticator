@@ -10,9 +10,15 @@ struct AuthenticationView: View {
     @State private var biometricPromptPending = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(authenticationManager: AuthenticationManager, settings: AppSettings, onUnlock: @escaping () -> Void) {
+    init(
+        authenticationManager: AuthenticationManager,
+        settings: AppSettings,
+        onUnlock: @escaping () -> Void,
+        onResetRequested: @escaping () throws -> Void
+    ) {
         let viewModel = AuthenticationViewModel(authenticationManager: authenticationManager, settings: settings)
         viewModel.onUnlock = onUnlock
+        viewModel.onResetRequested = onResetRequested
         _viewModel = State(initialValue: viewModel)
         self.onUnlock = onUnlock
 
@@ -53,6 +59,10 @@ struct AuthenticationView: View {
                 shakeTrigger: viewModel.pinAttempt.failureCount,
                 onComplete: { viewModel.authenticateWithPIN() }
             )
+
+            Button("Forgot PIN?") { viewModel.showingForgotPINConfirmation = true }
+                .font(.footnote)
+                .padding(.top, 16)
 
             Spacer()
 
@@ -100,6 +110,28 @@ struct AuthenticationView: View {
             Button("OK", role: .cancel) { onUnlock() }
         } message: {
             Text(viewModel.biometricChangeNotice.message)
+        }
+        .alert("Erase Keya's data?", isPresented: $viewModel.showingForgotPINConfirmation) {
+            Button("Erase", role: .destructive) {
+                Task { await viewModel.eraseAfterForgottenPIN() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone passcode confirms it's you. If you have a backup, you can import it after you set a new PIN."
+            )
+        }
+        .alert("Couldn't erase Keya's data", isPresented: Binding(
+            get: { viewModel.forgotPINMessage != nil },
+            set: {
+                if !$0 {
+                    viewModel.forgotPINMessage = nil
+                }
+            }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.forgotPINMessage ?? "")
         }
         .onChange(of: viewModel.biometricChangedDetected) { _, detected in
             guard detected else { return }
