@@ -41,12 +41,17 @@ final class MainContentViewModel {
         if searchText.isEmpty {
             return tokenStore.tokens
         }
-        let query = searchText.lowercased()
-        return tokenStore.tokens.filter {
-            $0.name.lowercased().contains(query) ||
-                ($0.issuer?.lowercased().contains(query) ?? false) ||
-                ($0.groupName?.lowercased().contains(query) ?? false)
+        let latinQuery = Self.latinSearchKey(searchText)
+        return tokenStore.tokens.filter { token in
+            [token.name, token.issuer, token.groupName].compactMap { $0 }.contains { field in
+                field.localizedStandardContains(searchText) ||
+                    (!latinQuery.isEmpty && Self.latinSearchKey(field).localizedStandardContains(latinQuery))
+            }
         }
+    }
+
+    private static func latinSearchKey(_ text: String) -> String {
+        (text.applyingTransform(StringTransform("Any-Latin; Latin-ASCII"), reverse: false) ?? text).filter { $0.isLetter || $0.isNumber }
     }
 
     var tokenSections: (favorites: [Token], groups: [TokenGroup]) {

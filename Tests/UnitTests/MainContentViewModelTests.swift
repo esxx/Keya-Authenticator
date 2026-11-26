@@ -76,6 +76,28 @@ final class MainContentViewModelTests: XCTestCase {
         XCTAssertEqual(sections.groups.map { $0.tokens.map(\.name) }, [["B"]])
     }
 
+    func testSearchIgnoresAccentsAndMatchesAcrossScripts() throws {
+        try tokenStore.add([
+            makeToken(name: "Café", favorite: false, group: nil),
+            makeToken(name: "Сбербанк", favorite: false, group: nil),
+            makeToken(name: "Тинькофф", favorite: false, group: nil),
+            makeToken(name: "Ozon", favorite: false, group: nil),
+            makeToken(name: "微软", favorite: false, group: nil),
+        ])
+        func names(for query: String) -> [String] {
+            viewModel.searchText = query
+            return viewModel.tokenSections.groups.flatMap { $0.tokens.map(\.name) }
+        }
+
+        XCTAssertEqual(names(for: "cafe"), ["Café"])
+        XCTAssertEqual(names(for: "sber"), ["Сбербанк"])
+        XCTAssertEqual(names(for: "tinkoff"), ["Тинькофф"])
+        XCTAssertEqual(names(for: "озон"), ["Ozon"])
+        XCTAssertEqual(names(for: "weiruan"), ["微软"])
+        XCTAssertEqual(names(for: "xyz"), [])
+        XCTAssertEqual(names(for: "'"), [])
+    }
+
     // MARK: - Changes made right after a favorite toggle
 
     func testFavoriteToggleKeepsHOTPStepMadeRightAfter() async throws {
