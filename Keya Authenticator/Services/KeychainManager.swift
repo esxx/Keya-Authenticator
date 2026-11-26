@@ -22,42 +22,6 @@ enum KeychainManager {
 
     private static let backgroundTimestampAccount = "app_background_timestamp"
 
-    @discardableResult
-    static func saveBackgroundTimestamp(_ date: Date) -> Bool {
-        let data = withUnsafeBytes(of: date.timeIntervalSinceReferenceDate) { Data($0) }
-        let deleteQuery: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: backgroundTimestampAccount,
-        ]
-        SecItemDelete(deleteQuery as CFDictionary)
-        let addQuery: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: backgroundTimestampAccount,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-            kSecValueData as String: data,
-        ]
-        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
-    }
-
-    static func loadBackgroundTimestamp() -> Date? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: backgroundTimestampAccount,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-            kSecReturnData as String: true,
-        ]
-        var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data,
-              data.count == MemoryLayout<Double>.size
-        else { return nil }
-        let interval = data.withUnsafeBytes { $0.load(as: Double.self) }
-        return Date(timeIntervalSinceReferenceDate: interval)
-    }
-
     static func deleteBackgroundTimestamp() {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

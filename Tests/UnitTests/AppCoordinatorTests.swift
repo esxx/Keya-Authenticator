@@ -7,12 +7,10 @@ final class AppCoordinatorTests: XCTestCase {
     override func setUp() {
         super.setUp()
         cleanKeychain()
-        UserDefaults.standard.removeObject(forKey: KeychainManager.migrationV1Key)
     }
 
     override func tearDown() {
         cleanKeychain()
-        UserDefaults.standard.removeObject(forKey: KeychainManager.migrationV1Key)
         super.tearDown()
     }
 
@@ -48,12 +46,25 @@ final class AppCoordinatorTests: XCTestCase {
     }
 
     @MainActor
-    func testReturnFromBackground_withUnreadableTimestamp_locks() throws {
+    func testReturnFromBackground_afterGracePeriod_locks() throws {
         let coordinator = try makeUnlockedCoordinator()
+        let start = ContinuousClock.now
+        coordinator.now = { start }
         coordinator.handleAppBackground()
-        KeychainManager.deleteBackgroundTimestamp()
+        coordinator.now = { start + .seconds(31) }
         coordinator.handleAppBecameActive()
-        XCTAssertEqual(coordinator.appState, .appUnlock, "Time away is unknown, so the app must lock")
+        XCTAssertEqual(coordinator.appState, .appUnlock)
+    }
+
+    @MainActor
+    func testReturnFromBackground_justUnderGracePeriod_doesNotLock() throws {
+        let coordinator = try makeUnlockedCoordinator()
+        let start = ContinuousClock.now
+        coordinator.now = { start }
+        coordinator.handleAppBackground()
+        coordinator.now = { start + .seconds(29) }
+        coordinator.handleAppBecameActive()
+        XCTAssertEqual(coordinator.appState, .main)
     }
 
     @MainActor

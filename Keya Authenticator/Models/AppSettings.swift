@@ -113,7 +113,6 @@ final class AppSettings {
     init() {
         registerDefaults()
         clearStaleKeychainIfReinstalled()
-        KeychainManager.migrateTokensToSharedKeychainGroupIfNeeded()
         loadFromUserDefaults()
     }
 

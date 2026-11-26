@@ -16,7 +16,8 @@ final class AppCoordinator {
     var appState: AppState = .loading
     var showPrivacyOverlay = false
     private var pendingIncomingURL: URL?
-    private var wentToBackground = false
+    private var backgroundedAt: ContinuousClock.Instant?
+    @ObservationIgnored var now: () -> ContinuousClock.Instant = { ContinuousClock.now }
     #if DEBUG
         private static var didResetForUITest = false
     #endif
@@ -73,10 +74,9 @@ final class AppCoordinator {
     }
 
     func handleAppBackground() {
-        wentToBackground = true
-        let timestampSaved = KeychainManager.saveBackgroundTimestamp(Date())
+        backgroundedAt = now()
 
-        if settings.isAuthenticationEnabled, settings.lockGracePeriod == 0 || !timestampSaved {
+        if settings.isAuthenticationEnabled, settings.lockGracePeriod == 0 {
             performLock()
         }
 
@@ -92,17 +92,9 @@ final class AppCoordinator {
     }
 
     private func checkGracePeriodAndLock() {
-        let returningFromBackground = wentToBackground
-        wentToBackground = false
-        defer { KeychainManager.deleteBackgroundTimestamp() }
-        guard let bg = KeychainManager.loadBackgroundTimestamp() else {
-            if returningFromBackground {
-                performLock()
-            }
-            return
-        }
-        let elapsed = Date().timeIntervalSince(bg)
-        if settings.isAuthenticationEnabled, elapsed >= TimeInterval(settings.lockGracePeriod) {
+        defer { backgroundedAt = nil }
+        guard let backgroundedAt else { return }
+        if settings.isAuthenticationEnabled, now() - backgroundedAt >= .seconds(settings.lockGracePeriod) {
             performLock()
         }
     }
