@@ -212,20 +212,19 @@ final class TokenStore {
     // MARK: - AutoFill
 
     private func syncAutoFillIdentities() {
+        let identities = tokens.compactMap { token -> ASOneTimeCodeCredentialIdentity? in
+            guard token.type == .totp, let website = token.website else { return nil }
+            let label = token.issuer.flatMap { $0.isEmpty ? nil : $0 } ?? website
+            return ASOneTimeCodeCredentialIdentity(
+                serviceIdentifier: ASCredentialServiceIdentifier(identifier: website, type: .domain),
+                label: label,
+                recordIdentifier: token.id.uuidString
+            )
+        }
         let previous = autoFillSync
         autoFillSync = Task { [weak self] in
             await previous?.value
-            guard let self else { return }
-            let identities = tokens.compactMap { token -> ASOneTimeCodeCredentialIdentity? in
-                guard token.type == .totp, let website = token.website else { return nil }
-                let label = token.issuer.flatMap { $0.isEmpty ? nil : $0 } ?? website
-                return ASOneTimeCodeCredentialIdentity(
-                    serviceIdentifier: ASCredentialServiceIdentifier(identifier: website, type: .domain),
-                    label: label,
-                    recordIdentifier: token.id.uuidString
-                )
-            }
-            guard await identityStore.isEnabled() else { return }
+            guard let self, await identityStore.isEnabled() else { return }
             do {
                 try await identityStore.replaceIdentities(identities)
             } catch {

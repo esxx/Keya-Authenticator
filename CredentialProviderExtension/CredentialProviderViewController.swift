@@ -36,28 +36,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     override func provideCredentialWithoutUserInteraction(
         for credentialRequest: any ASCredentialRequest
     ) {
-        guard credentialRequest is ASOneTimeCodeCredentialRequest,
-              LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
-              !biometricsChangedSinceConfirmation()
-        else {
-            extensionContext.cancelRequest(withError: ASExtensionError(.userInteractionRequired))
-            return
-        }
-        evaluate(policy: .deviceOwnerAuthenticationWithBiometrics) { [weak self] granted in
-            guard let self, granted else { return }
-            guard let tokens = loadTokens() else {
-                extensionContext.cancelRequest(withError: ASExtensionError(.failed))
-                return
-            }
-            let recordID = credentialRequest.credentialIdentity.recordIdentifier
-            guard let token = tokens.first(where: { $0.id.uuidString == recordID }),
-                  let code = try? token.generateCode()
-            else {
-                extensionContext.cancelRequest(withError: ASExtensionError(.credentialIdentityNotFound))
-                return
-            }
-            complete(with: code)
-        }
+        extensionContext.cancelRequest(withError: ASExtensionError(.userInteractionRequired))
     }
 
     override func prepareInterfaceToProvideCredential(
@@ -78,7 +57,11 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 
     private func biometricsChangedSinceConfirmation() -> Bool {
         let context = LAContext()
-        let available = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        var error: NSError?
+        let available = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        if !available, (error as? LAError)?.code == .biometryLockout {
+            return false
+        }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
@@ -134,16 +117,13 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         }
     }
 
-    private func evaluate(
-        policy: LAPolicy = .deviceOwnerAuthentication,
-        completion: @escaping (_ granted: Bool) -> Void
-    ) {
+    private func evaluate(completion: @escaping (_ granted: Bool) -> Void) {
         let context = LAContext()
         let reason = String(
             localized: "Authenticate to access your 2FA codes.",
             comment: "Biometric / passcode prompt shown by the AutoFill extension"
         )
-        context.evaluatePolicy(policy, localizedReason: reason) { [weak self] granted, _ in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { [weak self] granted, _ in
             DispatchQueue.main.async {
                 if granted {
                     completion(true)
@@ -189,16 +169,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         }
         .filter { $0.type == .totp }
 
-        var bestByContent: [String: Token] = [:]
-        for token in tokens {
-            if let existing = bestByContent[token.contentKey],
-               existing.updatedAt >= token.updatedAt
-            {
-                continue
-            }
-            bestByContent[token.contentKey] = token
-        }
-        return Array(bestByContent.values).sorted { $0.createdAt < $1.createdAt }
+        return tokens.sorted { $0.createdAt < $1.createdAt }
     }
 
     // MARK: - Filtering

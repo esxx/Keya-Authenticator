@@ -105,4 +105,12 @@ final class AutoFillSyncTests: XCTestCase {
         await synced()
         XCTAssertEqual(identityStore.replacements.last?.count, 0)
     }
+
+    func testLockWhileASyncIsPendingKeepsTheSuggestions() async throws {
+        try store.add([makeToken(name: "a", website: "github.com")])
+        store.clear()
+        await synced()
+        XCTAssertEqual(identityStore.replacements.last?.count, 1,
+                       "A sync requested before the lock must not publish the emptied list")
+    }
 }
