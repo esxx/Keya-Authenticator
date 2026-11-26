@@ -18,7 +18,7 @@ final class DeleteTokenPINUITests: KeyaUITestCase {
         XCTAssertTrue(row.exists, "Cancelling the PIN keeps the token\n\(app.debugDescription)")
     }
 
-    func testWithAppLockOffDeleteGoesStraightToConfirmation() throws {
+    func testWithAppLockOffDeleteStillAsksForPIN() throws {
         try reachMainScreen()
         addToken(issuer: "NoLock", account: "nolock@example.com", secret: "JBSWY3DPEHPK3PXPJBSWY3DP")
 
@@ -38,9 +38,10 @@ final class DeleteTokenPINUITests: KeyaUITestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
         row.swipeLeft()
         button(containing: "Delete").tap()
-        XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5),
-                      "With App lock off the confirmation comes at once\n\(app.debugDescription)")
-        XCTAssertFalse(app.staticTexts["Enter PIN to unlock"].exists, app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Enter PIN to unlock"].waitForExistence(timeout: 5),
+                      "Deleting a token asks for the PIN even with App lock off\n\(app.debugDescription)")
+        enterPIN()
+        XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         app.sheets.buttons["Delete"].tap()
         XCTAssertTrue(waitForDisappearance(row), app.debugDescription)
     }

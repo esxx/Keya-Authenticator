@@ -16,6 +16,8 @@ class KeyaUITestCase: XCTestCase {
         if app.staticTexts["Create a 6-digit PIN"].waitForExistence(timeout: 5) {
             enterPIN()
             XCTAssertTrue(app.staticTexts["Confirm"].waitForExistence(timeout: 3))
+            let confirmEntry = app.otherElements.matching(NSPredicate(format: "label == %@", "Confirm PIN")).firstMatch
+            XCTAssertTrue(confirmEntry.waitForExistence(timeout: 3), app.debugDescription)
             enterPIN()
         } else if app.staticTexts["Enter PIN to unlock"].exists {
             enterPIN()
@@ -39,26 +41,15 @@ class KeyaUITestCase: XCTestCase {
         XCTAssertTrue(manual.waitForExistence(timeout: 5), app.debugDescription)
         manual.tap()
 
-        let issuerField = app.textFields["e.g. AWS, GitHub, Google..."]
-        XCTAssertTrue(issuerField.waitForExistence(timeout: 5))
-        issuerField.tap()
-        issuerField.typeText(issuer)
-
-        let accountField = app.textFields["e.g. you@example.com"]
-        accountField.tap()
-        accountField.typeText(account)
+        focusAndType(app.textFields["e.g. AWS, GitHub, Google..."], issuer)
+        focusAndType(app.textFields["e.g. you@example.com"], account)
 
         if let period {
             button(containing: "Advanced options").tap()
-            let periodField = app.textFields["30"]
-            XCTAssertTrue(periodField.waitForExistence(timeout: 3), app.debugDescription)
-            periodField.tap()
-            periodField.typeText(period)
+            focusAndType(app.textFields["30"], period)
         }
 
-        let secretField = app.secureTextFields["Base32 encoded key"]
-        secretField.tap()
-        secretField.typeText(secret + "\n")
+        focusAndType(app.secureTextFields["Base32 encoded key"], secret + "\n")
 
         let formAddButton = app.buttons.matching(NSPredicate(format: "label == 'Add' AND identifier != 'plus'")).firstMatch
         XCTAssertTrue(formAddButton.waitForExistence(timeout: 3), app.debugDescription)
@@ -107,6 +98,13 @@ class KeyaUITestCase: XCTestCase {
 
     func button(containing text: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    func focusAndType(_ field: XCUIElement, _ text: String) {
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        field.typeText(text)
     }
 
     func enterPIN() {
