@@ -106,13 +106,16 @@ final class AppCoordinatorTests: XCTestCase {
 
     @MainActor
     func testResetEverything_keepsInstallSentinel() throws {
-        _ = AppSettings()
         let sentinelQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: Constants.keychainService,
             kSecAttrAccount as String: "app.installSentinel",
         ]
-        XCTAssertEqual(SecItemCopyMatching(sentinelQuery as CFDictionary, nil), errSecSuccess)
+        SecItemDelete(sentinelQuery as CFDictionary)
+        var addQuery = sentinelQuery
+        addQuery[kSecValueData as String] = Data([1])
+        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        XCTAssertEqual(SecItemAdd(addQuery as CFDictionary, nil), errSecSuccess)
 
         let tokenStore = TokenStore()
         let coordinator = AppCoordinator(
