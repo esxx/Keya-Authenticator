@@ -100,6 +100,11 @@ final class EditTokenViewModel {
 
     // MARK: - Save Token
 
+    func copySecret() {
+        ClipboardManager.shared.copyToClipboard(secretDisplay, autoClearDelay: 30)
+        ClipboardManager.shared.provideHapticFeedback(.success)
+    }
+
     func saveToken() async -> Bool {
         guard validateInput() else { return false }
 

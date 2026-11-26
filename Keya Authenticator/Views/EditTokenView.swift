@@ -9,6 +9,7 @@ struct EditTokenView: View {
 
     @State private var secretRevealed = false
     @State private var secretCopied = false
+    @State private var showingSecretCopyWarning = false
     @State private var showRevealSheet = false
     @State private var showingDiscardConfirmation = false
 
@@ -99,9 +100,7 @@ struct EditTokenView: View {
                             .accessibilityHidden(true)
                             .listRowBackground(Constants.Colors.rowBackground)
                         Button {
-                            ClipboardManager.shared.copyToClipboard(viewModel.secretDisplay, autoClearDelay: 30)
-                            ClipboardManager.shared.provideHapticFeedback(.success)
-                            secretCopied = true
+                            showingSecretCopyWarning = true
                         } label: {
                             Label(
                                 secretCopied ? LocalizedStringKey("Copied") : LocalizedStringKey("Copy"),
@@ -146,6 +145,10 @@ struct EditTokenView: View {
             }
             .navigationTitle("Edit token")
             .navigationBarTitleDisplayMode(.inline)
+            .confirmingSecretCopy(isPresented: $showingSecretCopyWarning) {
+                viewModel.copySecret()
+                secretCopied = true
+            }
             .interactiveDismissDisabled(viewModel.hasChanges)
             .background(SwipeDismissAttempt {
                 if viewModel.hasChanges {

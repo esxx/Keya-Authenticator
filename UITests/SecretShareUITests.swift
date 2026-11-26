@@ -37,6 +37,9 @@ final class SecretShareUITests: KeyaUITestCase {
         let copy = button(containing: "Copy")
         XCTAssertTrue(copy.waitForExistence(timeout: 3), app.debugDescription)
         copy.tap()
+        let warning = app.alerts["Copy the secret key?"]
+        XCTAssertTrue(warning.waitForExistence(timeout: 3), "Copying the secret must warn first\n\(app.debugDescription)")
+        warning.buttons["Copy"].tap()
         XCTAssertTrue(button(containing: "Copied").waitForExistence(timeout: 2), app.debugDescription)
     }
 }

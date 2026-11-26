@@ -426,7 +426,7 @@ struct MainContentView: View {
     }
 
     private func requestDelete(_ token: Token) {
-        if viewModel.settings.isAuthenticationEnabled, KeychainManager.isPINSet() {
+        if viewModel.dataActionsRequirePIN {
             tokenAwaitingDeletePIN = token
         } else {
             viewModel.tokenPendingDelete = token

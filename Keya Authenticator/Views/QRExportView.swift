@@ -4,6 +4,7 @@ struct QRExportView: View {
     @Bindable var viewModel: QRExportViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var uriCopied = false
+    @State private var showingURICopyWarning = false
     @State private var imagePendingShare: UIImage?
 
     var body: some View {
@@ -60,9 +61,7 @@ struct QRExportView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
                             Button {
-                                ClipboardManager.shared.copyToClipboard(viewModel.otpauthURI, autoClearDelay: 30)
-                                ClipboardManager.shared.provideHapticFeedback(.success)
-                                uriCopied = true
+                                showingURICopyWarning = true
                             } label: {
                                 Label(
                                     uriCopied ? LocalizedStringKey("Copied") : LocalizedStringKey("Copy"),
@@ -106,6 +105,10 @@ struct QRExportView: View {
             .navigationTitle("Export")
             .navigationBarTitleDisplayMode(.inline)
             .confirmingSecretShare($imagePendingShare)
+            .confirmingSecretCopy(isPresented: $showingURICopyWarning) {
+                viewModel.copyURI()
+                uriCopied = true
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     CloseButton { dismiss() }

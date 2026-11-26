@@ -51,9 +51,9 @@ No CocoaPods, no SPM packages, no third-party code.
 
 MVVM with a clear boundary rule:
 
-- **Views**: observe state, delegate all actions to ViewModels, never touch services directly
+- **Views**: observe state and delegate all actions to ViewModels; they never call the Keychain, the clipboard or LocalAuthentication themselves. A View may hand a service to a child ViewModel and may play haptic feedback
 - **ViewModels**: own all business logic, I/O, and state; signal dismiss intent via `shouldDismiss`
-- **Models**: plain data structures (Token, AppSettings)
+- **Models**: data structures (Token); AppSettings also saves itself to the Keychain and UserDefaults
 - **Services**: Keychain, OTP generation, import/export; injected into ViewModels
 
 Navigation uses the `shouldDismiss: Bool` pattern: ViewModels set the flag, Views observe it with `.onChange` and call `dismiss()`.

@@ -39,19 +39,34 @@ final class MainContentViewModel {
 
     private var filteredTokens: [Token] {
         if searchText.isEmpty {
+            if !latinSearchKeys.isEmpty {
+                latinSearchKeys.removeAll()
+            }
             return tokenStore.tokens
         }
         let latinQuery = Self.latinSearchKey(searchText)
         return tokenStore.tokens.filter { token in
             [token.name, token.issuer, token.groupName].compactMap { $0 }.contains { field in
                 field.localizedStandardContains(searchText) ||
-                    (!latinQuery.isEmpty && Self.latinSearchKey(field).localizedStandardContains(latinQuery))
+                    (!latinQuery.isEmpty && cachedLatinSearchKey(field).localizedStandardContains(latinQuery))
             }
         }
     }
 
+    @ObservationIgnored private var latinSearchKeys: [String: String] = [:]
+
+    private func cachedLatinSearchKey(_ field: String) -> String {
+        if let key = latinSearchKeys[field] {
+            return key
+        }
+        let key = Self.latinSearchKey(field)
+        latinSearchKeys[field] = key
+        return key
+    }
+
     private static func latinSearchKey(_ text: String) -> String {
-        (text.applyingTransform(StringTransform("Any-Latin; Latin-ASCII"), reverse: false) ?? text).filter { $0.isLetter || $0.isNumber }
+        let latin = text.applyingTransform(StringTransform("Any-Latin; Latin-ASCII"), reverse: false) ?? text
+        return latin.filter { $0.isLetter || $0.isNumber }
     }
 
     var tokenSections: (favorites: [Token], groups: [TokenGroup]) {
@@ -119,6 +134,7 @@ final class MainContentViewModel {
 
     func incrementCounter(for token: Token) {
         guard token.type == .hotp else { return }
+        ClipboardManager.shared.provideHapticFeedback(.medium)
         do {
             try tokenStore.update(id: token.id) { $0.incrementCounter() }
         } catch TokenStoreError.tokenNotFound {
@@ -204,10 +220,14 @@ final class MainContentViewModel {
         showBackupNudge = false
     }
 
+    var dataActionsRequirePIN: Bool {
+        KeychainManager.isPINSet()
+    }
+
     func handleBackupExport() {
         settings.backupNudgeCount += 1
         showBackupNudge = false
-        if settings.isAuthenticationEnabled, KeychainManager.isPINSet() {
+        if dataActionsRequirePIN {
             showingPINAuthForBackupExport = true
         } else {
             showExportSheet = true

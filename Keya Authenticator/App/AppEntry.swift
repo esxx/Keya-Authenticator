@@ -1,4 +1,3 @@
-import Accessibility
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -89,17 +88,15 @@ struct AppEntry: App {
 // MARK: - PINSetupView
 
 struct PINSetupView: View {
-    @Bindable var authenticationManager: AuthenticationManager
     let onComplete: () -> Void
 
-    @State private var step: Step = .enter
-    @State private var firstPIN: String = ""
-    @State private var pinText: String = ""
+    @State private var viewModel: PINSetupViewModel
     @State private var pinFocused = false
-    @State private var errorMessage: String? = nil
-    @State private var shakeTrigger = 0
 
-    enum Step { case enter, confirm }
+    init(authenticationManager: AuthenticationManager, onComplete: @escaping () -> Void) {
+        self.onComplete = onComplete
+        _viewModel = State(initialValue: PINSetupViewModel(authenticationManager: authenticationManager))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -112,17 +109,28 @@ struct PINSetupView: View {
 
             Text("app.name").font(.title2.weight(.medium)).padding(.bottom, 4)
 
-            Text(step == .enter ? String(localized: "Create a 6-digit PIN") : String(localized: "Confirm"))
+            Text(viewModel.step == .enter ? String(localized: "Create a 6-digit PIN") : String(localized: "Confirm"))
                 .font(.subheadline).foregroundColor(.secondary).padding(.bottom, 32)
 
             PINEntryView(
-                pin: $pinText,
+                pin: $viewModel.pinText,
                 isFocused: $pinFocused,
-                prompt: step == .enter ? String(localized: "Create a 6-digit PIN") : String(localized: "Confirm PIN"),
-                errorMessage: errorMessage,
-                shakeTrigger: shakeTrigger,
+                prompt: viewModel.step == .enter
+                    ? String(localized: "Create a 6-digit PIN")
+                    : String(localized: "Confirm PIN"),
+                errorMessage: viewModel.errorMessage,
+                shakeTrigger: viewModel.shakeTrigger,
                 onComplete: advance
             )
+
+            Text(
+                "Choose any 6 digits just for Keya. This isn't your iPhone passcode. Remember it: if you forget it, the only way back in is to erase Keya's data."
+            )
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 32)
+            .padding(.top, 24)
 
             Spacer()
             Spacer().frame(height: 48)
@@ -132,47 +140,16 @@ struct PINSetupView: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pinFocused = true }
         }
-        .onChange(of: step) { _, _ in
-            pinText = ""
+        .onChange(of: viewModel.step) { _, _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { pinFocused = true }
         }
     }
 
-    private func announceUrgently(_ message: String) {
-        var text = AttributedString(message)
-        text.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(text).post()
-    }
-
     private func advance() {
-        switch step {
-        case .enter:
-            firstPIN = pinText
-            pinText = ""
-            errorMessage = nil
-            withAnimation { step = .confirm }
-        case .confirm:
-            if pinText == firstPIN {
-                let pin = pinText
-                do {
-                    try authenticationManager.setPIN(pin, confirmPin: pin)
-                    onComplete()
-                } catch {
-                    errorMessage = String(localized: "Couldn't save your PIN. Please try again.")
-                    announceUrgently(String(localized: "Couldn't save your PIN. Please try again."))
-                    shakeTrigger += 1
-                    pinText = ""
-                    firstPIN = ""
-                    withAnimation { step = .enter }
-                }
-            } else {
-                errorMessage = String(localized: "PINs don't match")
-                announceUrgently(String(localized: "PINs don't match"))
-                shakeTrigger += 1
-                pinText = ""
-                firstPIN = ""
-                withAnimation { step = .enter }
-            }
+        var saved = false
+        withAnimation { saved = viewModel.advance() }
+        if saved {
+            onComplete()
         }
     }
 }

@@ -23,6 +23,11 @@ final class QRExportViewModel {
 
     // MARK: - QR Generation
 
+    func copyURI() {
+        ClipboardManager.shared.copyToClipboard(otpauthURI, autoClearDelay: 30)
+        ClipboardManager.shared.provideHapticFeedback(.success)
+    }
+
     private func generateQR() {
         otpauthURI = QRCodeGenerator.generateOTPAuthURI(from: token)
         qrImage = QRCodeGenerator.generateQRCode(from: otpauthURI)

@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var showingResetConfirmation = false
     @State private var resetErrorMessage: String?
     @State private var exportImportViewModel: ExportImportViewModel
+    @State private var viewModel: SettingsViewModel
 
     init(
         tokenStore: TokenStore,
@@ -26,10 +27,7 @@ struct SettingsView: View {
         self.settings = settings
         self.onResetRequested = onResetRequested
         _exportImportViewModel = State(initialValue: ExportImportViewModel(tokenStore: tokenStore, settings: settings))
-    }
-
-    private var pinGatingEnabled: Bool {
-        settings.isAuthenticationEnabled && KeychainManager.isPINSet()
+        _viewModel = State(initialValue: SettingsViewModel(settings: settings))
     }
 
     var body: some View {
@@ -39,7 +37,10 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        PINGate(authenticationManager: authenticationManager, isRequired: pinGatingEnabled) {
+                        PINGate(
+                            authenticationManager: authenticationManager,
+                            isRequired: viewModel.appLockRequiresPIN
+                        ) {
                             AppLockSettingsView(authenticationManager: authenticationManager, settings: settings)
                         }
                     } label: {
@@ -64,7 +65,10 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        PINGate(authenticationManager: authenticationManager, isRequired: pinGatingEnabled) {
+                        PINGate(
+                            authenticationManager: authenticationManager,
+                            isRequired: viewModel.dataActionsRequirePIN
+                        ) {
                             TokenTransferView(viewModel: exportImportViewModel)
                         }
                     } label: {
@@ -153,7 +157,7 @@ struct SettingsView: View {
 
                 Section {
                     Button(role: .destructive) {
-                        if pinGatingEnabled {
+                        if viewModel.dataActionsRequirePIN {
                             showingResetPIN = true
                         } else {
                             showingResetConfirmation = true

@@ -18,7 +18,7 @@ struct AuthenticationView: View {
 
         let willTrigger = settings.useBiometricAuthentication
             && settings.biometricActivated
-            && authenticationManager.isBiometricAvailable
+            && viewModel.biometricAvailable
         _contentOpacity = State(initialValue: willTrigger ? 0 : 1)
     }
 

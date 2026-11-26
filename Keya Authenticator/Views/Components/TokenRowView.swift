@@ -358,7 +358,6 @@ struct TokenRowView: View {
     private var refreshButton: some View {
         Button {
             onCounterIncrement?()
-            ClipboardManager.shared.provideHapticFeedback(.medium)
         } label: {
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: refreshBox * 13 / 28, weight: .semibold))

@@ -1,39 +1,36 @@
-import Accessibility
 import SwiftUI
 
 struct PINSetupSheet: View {
-    let mode: AppLockSettingsView.PINSetupMode
-    let authenticationManager: AuthenticationManager
-    @Binding var newPIN: String
-    @Binding var confirmPIN: String
-    @Binding var errorMessage: String?
-    let onComplete: (_ success: Bool, _ biometricChanged: Bool) -> Void
+    let mode: AppLockSettingsViewModel.PINSetupMode
+    @Bindable var viewModel: AppLockSettingsViewModel
 
     var body: some View {
         Form {
             Section {
-                SecureField("New PIN", text: $newPIN)
+                SecureField("New PIN", text: $viewModel.newPIN)
                     .keyboardType(.numberPad)
-                SecureField("Confirm PIN", text: $confirmPIN)
+                SecureField("Confirm PIN", text: $viewModel.confirmPIN)
                     .keyboardType(.numberPad)
 
-                if !newPIN.isEmpty, !confirmPIN.isEmpty, newPIN != confirmPIN {
+                if !viewModel.newPIN.isEmpty, !viewModel.confirmPIN.isEmpty, viewModel.newPIN != viewModel.confirmPIN {
                     Text("PINs don't match")
                         .font(.caption)
                         .foregroundColor(.red)
                 }
-                if !newPIN.isEmpty,
-                   newPIN.count != AuthenticationManager.pinLength || !newPIN.allSatisfy(\.isNumber)
-                {
+                if !viewModel.newPIN.isEmpty, viewModel.newPINIsInvalid {
                     Text("PIN must be 6 digits")
                         .font(.caption)
                         .foregroundColor(.orange)
                 }
             } header: {
                 Text(mode == .changeExisting ? "Change PIN" : "Set PIN").textCase(.uppercase)
+            } footer: {
+                Text(
+                    "Choose any 6 digits just for Keya. This isn't your iPhone passcode. Remember it: if you forget it, the only way back in is to erase Keya's data."
+                )
             }
 
-            if let errorMessage {
+            if let errorMessage = viewModel.pinErrorMessage {
                 Section {
                     Text(errorMessage)
                         .foregroundColor(.red)
@@ -47,36 +44,8 @@ struct PINSetupSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: savePIN).disabled(isSaveDisabled)
-            }
-        }
-    }
-
-    // MARK: - Helpers
-
-    private var isSaveDisabled: Bool {
-        let newPINInvalid = newPIN.count != AuthenticationManager.pinLength || !newPIN.allSatisfy(\.isNumber)
-        return newPIN.isEmpty || confirmPIN.isEmpty || newPIN != confirmPIN || newPINInvalid
-    }
-
-    private func savePIN() {
-        guard !isSaveDisabled else { return }
-        Task {
-            do {
-                let biometricChanged = mode == .changeExisting && authenticationManager.hasBiometricFingerprintChanged
-                try authenticationManager.setPIN(
-                    newPIN,
-                    confirmPin: confirmPIN,
-                    allowOverwrite: mode == .changeExisting
-                )
-                await MainActor.run {
-                    onComplete(true, biometricChanged)
-                }
-            } catch {
-                await MainActor.run {
-                    errorMessage = error.localizedDescription
-                    AccessibilityNotification.Announcement(error.localizedDescription).post()
-                }
+                Button("Save") { viewModel.savePIN(mode: mode) }
+                    .disabled(viewModel.isSaveDisabled)
             }
         }
     }

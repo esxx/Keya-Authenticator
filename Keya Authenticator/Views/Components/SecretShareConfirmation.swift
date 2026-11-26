@@ -7,6 +7,17 @@ extension View {
     func confirmingSecretShare(_ pendingImage: Binding<UIImage?>) -> some View {
         modifier(SecretShareConfirmation(pendingImage: pendingImage))
     }
+
+    func confirmingSecretCopy(isPresented: Binding<Bool>, onCopy: @escaping () -> Void) -> some View {
+        alert("Copy the secret key?", isPresented: isPresented) {
+            Button("Copy", role: .destructive, action: onCopy)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "The secret key stays on the clipboard for 30 seconds, and other apps can read it during that time. Anyone who has this key can generate your codes."
+            )
+        }
+    }
 }
 
 private struct SecretShareConfirmation: ViewModifier {

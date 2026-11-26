@@ -1,36 +1,30 @@
-import LocalAuthentication
 import SwiftUI
 
 struct AppLockSettingsView: View {
-    @Bindable var authenticationManager: AuthenticationManager
-    @Bindable var settings: AppSettings
+    @State private var viewModel: AppLockSettingsViewModel
 
-    @State private var pinSetupPresentation: PINSetupPresentation?
-    @State private var newPIN = ""
-    @State private var confirmPIN = ""
-    @State private var pinErrorMessage: String?
-
-    @State private var biometricErrorMessage: String?
-    @State private var showingBiometricError = false
-
-    enum PINSetupMode { case setNew, changeExisting }
-
-    struct PINSetupPresentation: Identifiable, Hashable {
-        let id = UUID()
-        let mode: PINSetupMode
+    init(authenticationManager: AuthenticationManager, settings: AppSettings) {
+        _viewModel = State(initialValue: AppLockSettingsViewModel(
+            authenticationManager: authenticationManager,
+            settings: settings
+        ))
     }
 
     var body: some View {
+        @Bindable var settings = viewModel.settings
         List {
             // MARK: - App Lock
 
             Section {
-                Toggle("PIN", isOn: pinToggleBinding)
-                    .listRowBackground(Constants.Colors.rowBackground)
+                Toggle("PIN", isOn: Binding(
+                    get: { settings.isAuthenticationEnabled },
+                    set: { viewModel.setAppLockEnabled($0) }
+                ))
+                .listRowBackground(Constants.Colors.rowBackground)
 
-                if settings.isAuthenticationEnabled, KeychainManager.isPINSet() {
+                if viewModel.canChangePIN {
                     Button("Change PIN") {
-                        pinSetupPresentation = PINSetupPresentation(mode: .changeExisting)
+                        viewModel.changePIN()
                     }
                     .foregroundColor(.blue)
                     .listRowBackground(Constants.Colors.rowBackground)
@@ -58,11 +52,14 @@ struct AppLockSettingsView: View {
 
             // MARK: - Biometric Authentication
 
-            if settings.isAuthenticationEnabled, authenticationManager.isBiometricAvailable {
+            if viewModel.showsBiometricSection {
                 Section {
                     Toggle(
-                        authenticationManager.biometricDisplayName,
-                        isOn: biometricToggleBinding
+                        viewModel.biometricDisplayName,
+                        isOn: Binding(
+                            get: { settings.useBiometricAuthentication },
+                            set: { viewModel.setBiometricEnabled($0) }
+                        )
                     )
                     .listRowBackground(Constants.Colors.rowBackground)
                 } header: {
@@ -74,12 +71,19 @@ struct AppLockSettingsView: View {
         .background(Constants.Colors.background)
         .navigationTitle("App lock")
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Couldn't save settings", isPresented: saveErrorBinding) {
+        .alert("Couldn't save settings", isPresented: Binding(
+            get: { viewModel.saveErrorMessage != nil },
+            set: {
+                if !$0 {
+                    viewModel.saveErrorMessage = nil
+                }
+            }
+        )) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(settings.securitySettingsSaveError ?? "")
+            Text(viewModel.saveErrorMessage ?? "")
         }
-        .alert("Biometric unavailable", isPresented: $showingBiometricError) {
+        .alert("Biometric unavailable", isPresented: $viewModel.showingBiometricError) {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
@@ -87,137 +91,10 @@ struct AppLockSettingsView: View {
             }
             Button("OK", role: .cancel) {}
         } message: {
-            Text(biometricErrorMessage ?? "")
+            Text(viewModel.biometricErrorMessage ?? "")
         }
-        .onChange(of: pinSetupPresentation) { _, presentation in
-            if presentation == nil {
-                newPIN = ""
-                confirmPIN = ""
-                pinErrorMessage = nil
-            }
+        .navigationDestination(item: $viewModel.pinSetupPresentation) { presentation in
+            PINSetupSheet(mode: presentation.mode, viewModel: viewModel)
         }
-        .navigationDestination(item: $pinSetupPresentation) { presentation in
-            PINSetupSheet(
-                mode: presentation.mode,
-                authenticationManager: authenticationManager,
-                newPIN: $newPIN,
-                confirmPIN: $confirmPIN,
-                errorMessage: $pinErrorMessage
-            ) { success, biometricChanged in
-                if success {
-                    if presentation.mode == .setNew {
-                        settings.isAuthenticationEnabled = true
-                    }
-                    if biometricChanged {
-                        settings.useBiometricAuthentication = false
-                        settings.biometricActivated = false
-                        authenticationManager.clearBiometricFingerprint()
-                    }
-                }
-                pinSetupPresentation = nil
-            }
-        }
-    }
-
-    // MARK: - Bindings
-
-    private var saveErrorBinding: Binding<Bool> {
-        Binding(
-            get: { settings.securitySettingsSaveError != nil },
-            set: {
-                if !$0 {
-                    settings.securitySettingsSaveError = nil
-                }
-            }
-        )
-    }
-
-    private var pinToggleBinding: Binding<Bool> {
-        Binding(
-            get: { settings.isAuthenticationEnabled },
-            set: { newValue in
-                if newValue {
-                    if !KeychainManager.isPINSet() {
-                        pinSetupPresentation = PINSetupPresentation(mode: .setNew)
-                    } else {
-                        settings.isAuthenticationEnabled = true
-                    }
-                } else {
-                    settings.isAuthenticationEnabled = false
-                }
-            }
-        )
-    }
-
-    private var biometricToggleBinding: Binding<Bool> {
-        Binding(
-            get: { settings.useBiometricAuthentication },
-            set: { newValue in
-                if !newValue {
-                    settings.useBiometricAuthentication = false
-                    settings.biometricActivated = false
-                    return
-                }
-                var error: NSError?
-                let ctx = LAContext()
-                let available = ctx.canEvaluatePolicy(
-                    .deviceOwnerAuthenticationWithBiometrics, error: &error
-                )
-                guard available else {
-                    settings.useBiometricAuthentication = false
-                    if let laError = error as? LAError {
-                        switch laError.code {
-                        case .biometryNotAvailable:
-                            biometricErrorMessage =
-                                String(
-                                    localized: "\(Constants.appName) doesn't have permission to use \(authenticationManager.biometricDisplayName). Tap 'Open Settings' to allow it."
-                                )
-                        case .biometryNotEnrolled:
-                            biometricErrorMessage =
-                                String(
-                                    localized: "\(authenticationManager.biometricDisplayName) is not set up on this device. Go to iOS Settings → \(authenticationManager.biometricDisplayName) & Passcode to enroll."
-                                )
-                        case .passcodeNotSet:
-                            biometricErrorMessage =
-                                String(
-                                    localized: "A device passcode is required to use \(authenticationManager.biometricDisplayName). Set one in iOS Settings → \(authenticationManager.biometricDisplayName) & Passcode."
-                                )
-                        default:
-                            biometricErrorMessage =
-                                String(
-                                    localized: "\(authenticationManager.biometricDisplayName) is not available right now."
-                                )
-                        }
-                    } else {
-                        biometricErrorMessage =
-                            String(
-                                localized: "\(authenticationManager.biometricDisplayName) is not available right now."
-                            )
-                    }
-                    showingBiometricError = true
-                    return
-                }
-                Task {
-                    do {
-                        try await ctx.evaluatePolicy(
-                            .deviceOwnerAuthenticationWithBiometrics,
-                            localizedReason: String(
-                                localized: "Confirm to enable \(authenticationManager.biometricDisplayName) unlock"
-                            )
-                        )
-                        await MainActor.run {
-                            settings.useBiometricAuthentication = true
-                            settings.biometricActivated = true
-                            authenticationManager.updateBiometricFingerprint()
-                        }
-                    } catch {
-                        await MainActor.run {
-                            settings.useBiometricAuthentication = false
-                            settings.biometricActivated = false
-                        }
-                    }
-                }
-            }
-        )
     }
 }
