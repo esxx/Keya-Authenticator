@@ -95,7 +95,7 @@ struct MainContentView: View {
                             viewModel: editTokenViewModel,
                             authenticationManager: viewModel.authenticationManager
                         ) { viewModel.selectedTokenForEdit = nil }
-                        .environment(\.eraseKeyaData, onResetRequested)
+                            .environment(\.eraseKeyaData, onResetRequested)
                     }
                 }
                 .onChange(of: viewModel.selectedTokenForQR) { _, token in

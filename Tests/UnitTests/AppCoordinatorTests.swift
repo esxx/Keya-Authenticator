@@ -104,6 +104,24 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(tokenStore.tokens.map(\.name), ["Kept"])
     }
 
+    @MainActor
+    func testBecomingActiveWhenRetryFailsShowsTheError() throws {
+        let tokenStore = TokenStore()
+        let coordinator = AppCoordinator(
+            tokenStore: tokenStore,
+            authenticationManager: AuthenticationManager(),
+            settings: AppSettings()
+        )
+        coordinator.completeUnlock()
+        KeychainManager.testFailLoad = true
+        XCTAssertThrowsError(try tokenStore.load())
+
+        coordinator.handleAppBecameActive()
+
+        XCTAssertTrue(tokenStore.isLocked)
+        XCTAssertNotNil(coordinator.mainContentViewModel.operationErrorMessage)
+    }
+
     // MARK: - Reset
 
     @MainActor

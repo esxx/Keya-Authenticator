@@ -45,7 +45,9 @@ extension KeychainManager {
         #if DEBUG
             if testFailLoad {
                 throw TokenError
-                    .keychainError(String(localized: "Your tokens couldn't be loaded. Try locking and unlocking the app."))
+                    .keychainError(
+                        String(localized: "Your tokens couldn't be loaded. Try locking and unlocking the app.")
+                    )
             }
         #endif
         let query = makeQuery(

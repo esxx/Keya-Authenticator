@@ -86,7 +86,11 @@ final class AppCoordinator {
     func handleAppBecameActive() {
         checkGracePeriodAndLock()
         if appState == .main, tokenStore.isLocked {
-            try? tokenStore.load()
+            do {
+                try tokenStore.load()
+            } catch {
+                mainContentViewModel.operationErrorMessage = error.localizedDescription
+            }
         }
 
         withAnimation(.easeInOut(duration: 0.25)) {
