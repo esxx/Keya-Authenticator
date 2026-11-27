@@ -30,6 +30,7 @@ final class KeychainFailureInjectionTests: XCTestCase {
         KeychainManager.testFailSaveTokenIDs = []
         KeychainManager.testFailDeleteNumber = nil
         KeychainManager.testFailSaveLockoutState = false
+        KeychainManager.testFailLoad = false
     }
 
     private func makeToken(_ name: String) -> Token {
@@ -81,6 +82,41 @@ final class KeychainFailureInjectionTests: XCTestCase {
         XCTAssertThrowsError(try store.deleteAll())
         XCTAssertTrue(store.tokens.isEmpty)
         XCTAssertTrue(store.isLocked)
+    }
+
+    func testPartialEraseWithFailedReloadCannotRecreateDeletedTokens() throws {
+        let store = TokenStore()
+        let tokens = [makeToken("A"), makeToken("B")]
+        try store.add(tokens)
+        KeychainManager.testFailDeleteNumber = 1
+        KeychainManager.testFailLoad = true
+
+        XCTAssertThrowsError(try store.deleteAll())
+        XCTAssertTrue(store.isLocked)
+        for token in tokens {
+            XCTAssertThrowsError(try store.update(id: token.id) { $0.isFavorite = true }) { error in
+                XCTAssertEqual(error as? TokenStoreError, .vaultLocked)
+            }
+        }
+        KeychainManager.testFailLoad = false
+        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 1, "Only the item whose delete failed is left")
+    }
+
+    func testFailedFirstLoadLocksStoreAndKeepsVault() throws {
+        let live = Token(name: "Counter", secret: Data("load-fail-secret-1".utf8), type: .hotp, period: nil, counter: 42)
+        try KeychainManager.saveToken(live)
+        var backupCopy = live
+        backupCopy.counter = 3
+        let store = TokenStore()
+        KeychainManager.testFailLoad = true
+
+        XCTAssertThrowsError(try store.load())
+        XCTAssertTrue(store.isLocked)
+        XCTAssertThrowsError(try store.add([backupCopy])) { error in
+            XCTAssertEqual(error as? TokenStoreError, .vaultLocked)
+        }
+        KeychainManager.testFailLoad = false
+        XCTAssertEqual(try KeychainManager.loadAllTokens().first?.counter, 42)
     }
 
     // MARK: - saveToken

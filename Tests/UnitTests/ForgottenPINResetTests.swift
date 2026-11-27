@@ -28,6 +28,7 @@ final class ForgottenPINResetTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        KeychainManager.testFailDeleteNumber = nil
         try? KeychainManager.deleteAllTokens()
         try? KeychainManager.deletePIN()
         reset = nil
@@ -54,6 +55,27 @@ final class ForgottenPINResetTests: XCTestCase {
         await reset.erase()
         assertVaultIntact()
         XCTAssertNotNil(reset.message)
+    }
+
+    func testPartialEraseFromInsideTheAppKeepsPINAndReloadsWhatIsLeft() async throws {
+        let unlockedStore = TokenStore()
+        try unlockedStore.load()
+        let mainCoordinator = AppCoordinator(
+            tokenStore: unlockedStore,
+            authenticationManager: AuthenticationManager(),
+            settings: AppSettings()
+        )
+        reset.onResetRequested = { try mainCoordinator.resetEverything() }
+        reset.confirmDeviceOwner = { _ in nil }
+        KeychainManager.testFailDeleteNumber = 1
+
+        await reset.erase()
+
+        XCTAssertNotNil(reset.message)
+        XCTAssertEqual(KeychainManager.pinPresence(), .set)
+        XCTAssertEqual(unlockedStore.tokens.count, 1)
+        XCTAssertFalse(unlockedStore.isLocked)
+        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 1)
     }
 
     func testConfirmedDeviceOwnerErasesVault() async throws {

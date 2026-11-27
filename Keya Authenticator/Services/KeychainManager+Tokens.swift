@@ -42,6 +42,12 @@ extension KeychainManager {
     static func loadAllTokensCountingUnreadable(
         using authContext: LAContext? = nil
     ) throws -> (tokens: [Token], unreadable: Int) {
+        #if DEBUG
+            if testFailLoad {
+                throw TokenError
+                    .keychainError(String(localized: "Your tokens couldn't be loaded. Try locking and unlocking the app."))
+            }
+        #endif
         let query = makeQuery(
             matchLimit: kSecMatchLimitAll,
             returnData: true,

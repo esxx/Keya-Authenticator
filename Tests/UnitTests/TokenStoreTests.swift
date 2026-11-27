@@ -453,6 +453,18 @@ final class TokenStoreTests: XCTestCase {
         XCTAssertEqual(try KeychainManager.loadAllTokens().first?.counter, 42)
     }
 
+    func testUpdateAfterLockDoesNotRecreateDeletedToken() throws {
+        let token = makeToken(name: "Gone")
+        try store.add([token])
+        store.clear()
+        try KeychainManager.deleteToken(id: token.id)
+
+        XCTAssertThrowsError(try store.update(id: token.id) { $0.isFavorite = true }) { error in
+            XCTAssertEqual(error as? TokenStoreError, .vaultLocked)
+        }
+        XCTAssertTrue(try KeychainManager.loadAllTokens().isEmpty)
+    }
+
     func testLoadAfterLockAllowsAddAgain() throws {
         try store.add([makeToken(name: "Before")])
         store.clear()

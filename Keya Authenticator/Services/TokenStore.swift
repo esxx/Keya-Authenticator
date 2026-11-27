@@ -176,6 +176,7 @@ final class TokenStore {
     }
 
     func update(id: UUID, _ change: (inout Token) -> Void) throws {
+        guard !isLocked else { throw TokenStoreError.vaultLocked }
         guard let index = tokens.firstIndex(where: { $0.id == id }) else {
             throw TokenStoreError.tokenNotFound
         }

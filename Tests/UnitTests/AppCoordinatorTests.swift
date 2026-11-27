@@ -19,6 +19,7 @@ final class AppCoordinatorTests: XCTestCase {
         try? KeychainManager.deletePIN()
         KeychainManager.deleteSecuritySettings()
         try? KeychainManager.deleteLockoutState(account: KeychainManager.pinLockoutAccount)
+        KeychainManager.testFailLoad = false
     }
 
     // MARK: - Lock on return from background
@@ -82,7 +83,48 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.appState, .main)
     }
 
+    @MainActor
+    func testBecomingActiveInMainRetriesFailedLoad() throws {
+        try KeychainManager.saveToken(Token(name: "Kept", secret: Data("retry-load-secret-1".utf8)))
+        let tokenStore = TokenStore()
+        let coordinator = AppCoordinator(
+            tokenStore: tokenStore,
+            authenticationManager: AuthenticationManager(),
+            settings: AppSettings()
+        )
+        coordinator.completeUnlock()
+        XCTAssertEqual(coordinator.appState, .main)
+        KeychainManager.testFailLoad = true
+        XCTAssertThrowsError(try tokenStore.load())
+        KeychainManager.testFailLoad = false
+
+        coordinator.handleAppBecameActive()
+
+        XCTAssertFalse(tokenStore.isLocked)
+        XCTAssertEqual(tokenStore.tokens.map(\.name), ["Kept"])
+    }
+
     // MARK: - Reset
+
+    @MainActor
+    func testResetEverything_dismissesPresentedContent() throws {
+        try KeychainManager.savePIN("123456")
+        let tokenStore = TokenStore()
+        let token = Token(name: "Open", secret: Data("dismiss-test-secret-1".utf8))
+        try tokenStore.add([token])
+        let coordinator = AppCoordinator(
+            tokenStore: tokenStore,
+            authenticationManager: AuthenticationManager(),
+            settings: AppSettings()
+        )
+        coordinator.mainContentViewModel.showingSettings = true
+        coordinator.mainContentViewModel.selectedTokenForEdit = token
+
+        try coordinator.resetEverything()
+
+        XCTAssertFalse(coordinator.mainContentViewModel.showingSettings)
+        XCTAssertNil(coordinator.mainContentViewModel.selectedTokenForEdit)
+    }
 
     @MainActor
     func testResetEverything_deletesTokensAndPIN_andOpensPINSetup() throws {

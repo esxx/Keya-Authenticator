@@ -66,5 +66,7 @@ enum KeychainManager {
         static var testFailDeleteNumber: Int?
 
         static var testFailSaveLockoutState = false
+
+        static var testFailLoad = false
     #endif
 }

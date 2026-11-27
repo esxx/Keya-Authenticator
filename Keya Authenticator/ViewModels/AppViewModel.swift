@@ -85,6 +85,9 @@ final class AppCoordinator {
 
     func handleAppBecameActive() {
         checkGracePeriodAndLock()
+        if appState == .main, tokenStore.isLocked {
+            try? tokenStore.load()
+        }
 
         withAnimation(.easeInOut(duration: 0.25)) {
             showPrivacyOverlay = false
@@ -150,6 +153,7 @@ final class AppCoordinator {
             }
         #endif
         try authenticationManager.performReset(tokenStore: tokenStore, settings: settings)
+        mainContentViewModel.dismissPresentedContent()
         withAnimation { appState = .pinSetup }
     }
 }
