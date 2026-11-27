@@ -11355,7 +11355,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legen Sie zuerst einen Code für Ihr iPhone fest. Keya löscht die Daten erst, nachdem Ihr iPhone Ihre Identität bestätigt hat."
+            "value" : "Legen Sie zuerst auf Ihrem iPhone einen Gerätecode fest. Keya löscht die Daten erst, nachdem Ihr iPhone geprüft hat, ob Sie es sind."
           }
         },
         "es-419" : {
@@ -11391,7 +11391,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сначала задайте код-пароль для iPhone. Keya стирает свои данные только после того, как iPhone подтвердит, что это вы."
+            "value" : "Сначала задайте код-пароль для iPhone. Keya стирает свои данные только после того, как iPhone убедится, что это вы."
           }
         },
         "zh-Hans" : {
@@ -12444,6 +12444,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取该文件。请尝试重新选择。"
+          }
+        }
+      }
+    },
+    "The only way to set a new PIN is to erase all of Keya's data, including every token and setting. This can't be undone, and you'll need to add your accounts again. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue PIN können Sie nur festlegen, indem Sie alle Daten von Keya löschen, einschließlich aller Tokens und Einstellungen. Das kann nicht widerrufen werden, und Sie müssen Ihre Konten anschließend erneut hinzufügen. Vor dem Löschen prüft Ihr iPhone, ob Sie es sind. Wenn Sie ein Backup haben, können Sie es importieren, nachdem Sie eine neue PIN festgelegt haben."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La única forma de crear un PIN nuevo es borrar todos los datos de Keya, incluidos tus tokens y tu configuración. Esta acción no se puede deshacer y tendrás que volver a agregar tus cuentas. Antes de borrar los datos, tu iPhone confirmará que eres tú. Si tienes un respaldo, podrás importarlo después de crear un PIN nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le seul moyen de définir un nouveau code PIN est d'effacer toutes les données de Keya, y compris tous vos jetons et réglages. Cette action est irréversible, et vous devrez ajouter de nouveau vos comptes. Votre iPhone vérifie d'abord qu'il s'agit bien de vous. Si vous avez une sauvegarde, vous pourrez l'importer après avoir défini un nouveau code PIN."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいPINを設定するには、トークンや設定を含むKeyaのすべてのデータを消去するしかありません。この操作は取り消せません。消去後は、アカウントを追加し直す必要があります。消去の前に、iPhoneで本人確認を行います。バックアップがあれば、新しいPINを設定したあとでインポートできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 PIN을 설정하려면 모든 토큰과 설정을 포함해 Keya의 데이터를 모두 지우는 수밖에 없습니다. 이 동작은 취소할 수 없으며, 계정을 다시 추가해야 합니다. 지우기 전에 iPhone에서 본인 확인을 진행합니다. 백업이 있다면 새 PIN을 설정한 후 가져올 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A única forma de definir um novo PIN é apagar todos os dados do Keya, inclusive os tokens e os ajustes. Isso não pode ser desfeito, e você vai precisar adicionar suas contas de novo. Antes de apagar os dados, o iPhone confirma que é você. Se você tiver um backup, poderá importá-lo depois de definir um novo PIN."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать новый PIN-код можно только одним способом: стереть все данные Keya вместе со всеми токенами и настройками. Это действие нельзя отменить, и аккаунты придётся заново добавить в Keya. Прежде чем стереть данные, iPhone убедится, что это вы. Если у вас есть резервная копия, её можно будет импортировать, когда вы зададите новый PIN-код."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有抹掉 Keya 的所有数据（包括所有令牌和设置），才能设置新的 PIN 码。此操作无法撤销，你需要重新添加账户。抹掉前，iPhone 会先确认是你本人。如果你有备份，可以在设置新的 PIN 码后导入。"
           }
         }
       }
@@ -14033,7 +14085,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Ihre PIN gelangen Sie nur wieder in Keya, indem Sie alle Daten der App löschen, einschließlich aller Tokens. Vorher bestätigt Ihr iPhone Ihre Identität. Wenn Sie ein Backup haben, können Sie es importieren, nachdem Sie eine neue PIN festgelegt haben."
+            "value" : "Ohne Ihre PIN gelangen Sie nur wieder in Keya, indem Sie alle Daten der App löschen, einschließlich aller Tokens. Vorher prüft Ihr iPhone, ob Sie es sind. Wenn Sie ein Backup haben, können Sie es importieren, nachdem Sie eine neue PIN festgelegt haben."
           }
         },
         "es-419" : {
@@ -14069,7 +14121,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без PIN-кода вернуться в Keya можно только одним способом: стереть все данные приложения вместе со всеми токенами. Перед этим iPhone подтвердит, что это вы. Если у вас есть резервная копия, её можно будет импортировать, когда вы зададите новый PIN-код."
+            "value" : "Без PIN-кода вернуться в Keya можно только одним способом: стереть все данные приложения вместе со всеми токенами. Перед этим iPhone убедится, что это вы. Если у вас есть резервная копия, её можно будет импортировать, когда вы зададите новый PIN-код."
           }
         },
         "zh-Hans" : {

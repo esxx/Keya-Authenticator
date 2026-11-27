@@ -60,7 +60,12 @@ struct PINPrompt: View {
         .background(Constants.Colors.background.ignoresSafeArea())
         .contentShape(Rectangle())
         .onTapGesture { pinFocused = true }
-        .forgotPINAlerts(forgottenPIN)
+        .forgotPINAlerts(
+            forgottenPIN,
+            message: Text(
+                "The only way to set a new PIN is to erase all of Keya's data, including every token and setting. This can't be undone, and you'll need to add your accounts again. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN."
+            )
+        )
         .onAppear {
             forgottenPIN.onResetRequested = eraseKeyaData
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pinFocused = true }

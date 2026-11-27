@@ -111,7 +111,12 @@ struct AuthenticationView: View {
         } message: {
             Text(viewModel.biometricChangeNotice.message)
         }
-        .forgotPINAlerts(viewModel.forgottenPIN)
+        .forgotPINAlerts(
+            viewModel.forgottenPIN,
+            message: Text(
+                "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN."
+            )
+        )
         .onChange(of: viewModel.biometricChangedDetected) { _, detected in
             guard detected else { return }
             showBiometricChangedAlert = true

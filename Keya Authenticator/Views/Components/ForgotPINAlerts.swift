@@ -5,13 +5,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-    func forgotPINAlerts(_ reset: ForgottenPINReset) -> some View {
-        modifier(ForgotPINAlerts(reset: reset))
+    func forgotPINAlerts(_ reset: ForgottenPINReset, message: Text) -> some View {
+        modifier(ForgotPINAlerts(reset: reset, message: message))
     }
 }
 
 private struct ForgotPINAlerts: ViewModifier {
     @Bindable var reset: ForgottenPINReset
+    let message: Text
 
     func body(content: Content) -> some View {
         content
@@ -21,9 +22,7 @@ private struct ForgotPINAlerts: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text(
-                    "Without your PIN, the only way back into Keya is to erase all of its data, including every token. Your iPhone confirms it's you first. If you have a backup, you can import it after you set a new PIN."
-                )
+                message
             }
             .alert("Couldn't erase Keya's data", isPresented: Binding(
                 get: { reset.message != nil },
