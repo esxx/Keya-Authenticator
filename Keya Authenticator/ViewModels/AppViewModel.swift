@@ -61,6 +61,7 @@ final class AppCoordinator {
                 }
             }
         #endif
+        StagedBackupCleaner.removeStagedCopies()
         if !KeychainManager.isPINSet() {
             appState = .pinSetup
         } else if settings.isAuthenticationEnabled {

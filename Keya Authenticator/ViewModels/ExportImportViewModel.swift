@@ -66,6 +66,7 @@ final class ExportImportViewModel {
     }
 
     func handleExportResult(_ result: Result<URL, Error>) {
+        StagedBackupCleaner.removeStagedCopies()
         switch result {
         case .success:
             settings.lastBackupDate = Date()
@@ -80,12 +81,12 @@ final class ExportImportViewModel {
     var defaultExportFilename: String {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd"
-        return "keya-authenticator-backup-\(df.string(from: Date())).json"
+        return "\(StagedBackupCleaner.filePrefix)-\(df.string(from: Date())).json"
     }
 
     var defaultEncryptedExportFilename: String {
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd"
-        return "keya-authenticator-backup-encrypted-\(df.string(from: Date())).json"
+        return "\(StagedBackupCleaner.filePrefix)-encrypted-\(df.string(from: Date())).json"
     }
 }
