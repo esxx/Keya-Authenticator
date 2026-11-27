@@ -3,6 +3,8 @@ import SwiftUI
 struct PINPrompt: View {
     let onSuccess: () -> Void
 
+    @Environment(\.eraseKeyaData) private var eraseKeyaData
+    @State private var forgottenPIN = ForgottenPINReset()
     @State private var attempt: PINAttempt
     @State private var pinText = ""
     @State private var pinFocused = false
@@ -44,6 +46,12 @@ struct PINPrompt: View {
                 onComplete: verify
             )
 
+            if eraseKeyaData != nil {
+                Button("Forgot PIN?") { forgottenPIN.showingConfirmation = true }
+                    .font(.footnote)
+                    .padding(.top, 16)
+            }
+
             Spacer()
 
             Spacer().frame(height: 24)
@@ -52,7 +60,9 @@ struct PINPrompt: View {
         .background(Constants.Colors.background.ignoresSafeArea())
         .contentShape(Rectangle())
         .onTapGesture { pinFocused = true }
+        .forgotPINAlerts(forgottenPIN)
         .onAppear {
+            forgottenPIN.onResetRequested = eraseKeyaData
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pinFocused = true }
             attempt.showLockoutIfActive()
         }

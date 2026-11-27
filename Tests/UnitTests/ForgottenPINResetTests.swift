@@ -4,40 +4,63 @@ import XCTest
 
 @MainActor
 final class ForgottenPINResetTests: XCTestCase {
-    private var viewModel: AuthenticationViewModel!
-    private var resetCount = 0
+    private var reset: ForgottenPINReset!
+    private var coordinator: AppCoordinator!
 
-    override func setUp() {
-        super.setUp()
-        resetCount = 0
-        viewModel = AuthenticationViewModel(authenticationManager: AuthenticationManager(), settings: AppSettings())
-        viewModel.onResetRequested = { [unowned self] in resetCount += 1 }
+    override func setUp() async throws {
+        try await super.setUp()
+        try? KeychainManager.deleteAllTokens()
+        try? KeychainManager.deletePIN()
+        try KeychainManager.savePIN("123456")
+        let tokenStore = TokenStore()
+        try tokenStore.add([
+            Token(name: "A", secret: Data("forgot-pin-secret-a".utf8)),
+            Token(name: "B", secret: Data("forgot-pin-secret-b".utf8)),
+        ])
+        tokenStore.clear()
+        coordinator = AppCoordinator(
+            tokenStore: tokenStore,
+            authenticationManager: AuthenticationManager(),
+            settings: AppSettings()
+        )
+        reset = ForgottenPINReset()
+        reset.onResetRequested = { [unowned self] in try coordinator.resetEverything() }
     }
 
-    override func tearDown() {
-        viewModel = nil
-        super.tearDown()
+    override func tearDown() async throws {
+        try? KeychainManager.deleteAllTokens()
+        try? KeychainManager.deletePIN()
+        reset = nil
+        coordinator = nil
+        try await super.tearDown()
     }
 
-    func testCancelledOrFailedDeviceAuthenticationNeverResets() async {
+    private func assertVaultIntact(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 2, file: file, line: line)
+        XCTAssertEqual(KeychainManager.pinPresence(), .set, file: file, line: line)
+    }
+
+    func testCancelledOrFailedDeviceAuthenticationKeepsVault() async {
         for code in [LAError.Code.userCancel, .appCancel, .systemCancel, .authenticationFailed, .userFallback] {
-            viewModel.confirmDeviceOwner = { _ in LAError(code) }
-            await viewModel.eraseAfterForgottenPIN()
+            reset.confirmDeviceOwner = { _ in LAError(code) }
+            await reset.erase()
         }
-        XCTAssertEqual(resetCount, 0)
-        XCTAssertNil(viewModel.forgotPINMessage)
+        assertVaultIntact()
+        XCTAssertNil(reset.message)
     }
 
-    func testMissingDevicePasscodeExplainsAndNeverResets() async {
-        viewModel.confirmDeviceOwner = { _ in LAError(.passcodeNotSet) }
-        await viewModel.eraseAfterForgottenPIN()
-        XCTAssertEqual(resetCount, 0)
-        XCTAssertNotNil(viewModel.forgotPINMessage)
+    func testMissingDevicePasscodeExplainsAndKeepsVault() async {
+        reset.confirmDeviceOwner = { _ in LAError(.passcodeNotSet) }
+        await reset.erase()
+        assertVaultIntact()
+        XCTAssertNotNil(reset.message)
     }
 
-    func testConfirmedDeviceOwnerResets() async {
-        viewModel.confirmDeviceOwner = { _ in nil }
-        await viewModel.eraseAfterForgottenPIN()
-        XCTAssertEqual(resetCount, 1)
+    func testConfirmedDeviceOwnerErasesVault() async throws {
+        reset.confirmDeviceOwner = { _ in nil }
+        await reset.erase()
+        XCTAssertTrue(try KeychainManager.loadAllTokens().isEmpty)
+        XCTAssertEqual(KeychainManager.pinPresence(), .notSet)
+        XCTAssertEqual(coordinator.appState, .pinSetup)
     }
 }

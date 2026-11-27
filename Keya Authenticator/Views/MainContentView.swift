@@ -95,6 +95,7 @@ struct MainContentView: View {
                             viewModel: editTokenViewModel,
                             authenticationManager: viewModel.authenticationManager
                         ) { viewModel.selectedTokenForEdit = nil }
+                        .environment(\.eraseKeyaData, onResetRequested)
                     }
                 }
                 .onChange(of: viewModel.selectedTokenForQR) { _, token in
@@ -140,6 +141,7 @@ struct MainContentView: View {
                         settings: viewModel.settings,
                         onResetRequested: onResetRequested
                     )
+                    .environment(\.eraseKeyaData, onResetRequested)
                 }
                 .sheet(isPresented: $viewModel.showingPINAuthForBackupExport) {
                     PINAuthSheet(authenticationManager: viewModel.authenticationManager) {
@@ -148,6 +150,7 @@ struct MainContentView: View {
                     } onCancel: {
                         viewModel.showingPINAuthForBackupExport = false
                     }
+                    .environment(\.eraseKeyaData, onResetRequested)
                 }
                 .sheet(isPresented: $showingPINAuthForExport) {
                     PINAuthSheet(authenticationManager: viewModel.authenticationManager) {
@@ -160,6 +163,7 @@ struct MainContentView: View {
                         showingPINAuthForExport = false
                         tokenPendingPINAuth = nil
                     }
+                    .environment(\.eraseKeyaData, onResetRequested)
                 }
                 .sheet(item: $tokenAwaitingDeletePIN, onDismiss: {
                     viewModel.tokenPendingDelete = tokenVerifiedForDelete
@@ -171,6 +175,7 @@ struct MainContentView: View {
                     } onCancel: {
                         tokenAwaitingDeletePIN = nil
                     }
+                    .environment(\.eraseKeyaData, onResetRequested)
                 })
                 .onAppear {
                     viewModel.loadTokens()

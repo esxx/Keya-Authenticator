@@ -45,4 +45,26 @@ final class DeleteTokenPINUITests: KeyaUITestCase {
         app.sheets.buttons["Delete"].tap()
         XCTAssertTrue(waitForDisappearance(row), app.debugDescription)
     }
+
+    func testPINSheetOffersForgotPINAndCancelKeepsToken() throws {
+        try reachMainScreen()
+        addToken(issuer: "Forgot", account: "forgot@example.com", secret: "JBSWY3DPEHPK3PXPJBSWY3DP")
+
+        let row = app.staticTexts["Forgot"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        row.swipeLeft()
+        button(containing: "Delete").tap()
+
+        let forgot = app.buttons["Forgot PIN?"]
+        XCTAssertTrue(forgot.waitForExistence(timeout: 5), "A PIN sheet offers Forgot PIN?\n\(app.debugDescription)")
+        forgot.tap()
+        let alert = app.alerts["Erase Keya's data?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), app.debugDescription)
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(waitForDisappearance(alert), app.debugDescription)
+
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(waitForDisappearance(app.staticTexts["Enter PIN to unlock"]), app.debugDescription)
+        XCTAssertTrue(row.exists, "Cancelling the erase keeps the token\n\(app.debugDescription)")
+    }
 }
