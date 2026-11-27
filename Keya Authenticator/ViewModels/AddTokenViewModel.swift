@@ -37,7 +37,7 @@ final class AddTokenViewModel {
 
     var isImporting = false
     var pendingEncryptedData: Data?
-    @ObservationIgnored private var fileImportTask: Task<Void, Never>?
+    @ObservationIgnored private var importTask: Task<Void, Never>?
     var showEncryptedImportSheet = false
     var importSkippedCount = 0
     var importAlreadyInVaultCount = 0
@@ -298,12 +298,17 @@ final class AddTokenViewModel {
 
     // MARK: - Gallery photo (AddTokenView: persist result)
 
-    func importGalleryPhoto(_ item: PhotosPickerItem) async {
-        switch await extractQRFromPhoto(item) {
-        case let .success(qr):
-            await MainActor.run { handleScannedQR(qr) }
-        case let .failure(err):
-            await MainActor.run { errorMessage = err.localizedDescription }
+    func importGalleryPhoto(_ item: PhotosPickerItem) {
+        importTask?.cancel()
+        importTask = Task {
+            let result = await extractQRFromPhoto(item)
+            guard !Task.isCancelled else { return }
+            switch result {
+            case let .success(qr):
+                handleScannedQR(qr)
+            case let .failure(err):
+                errorMessage = err.localizedDescription
+            }
         }
     }
 
@@ -313,8 +318,8 @@ final class AddTokenViewModel {
         switch result {
         case let .success(urls):
             guard let url = urls.first else { return }
-            fileImportTask?.cancel()
-            fileImportTask = Task {
+            importTask?.cancel()
+            importTask = Task {
                 let data: Data
                 do {
                     data = try await Task.detached(priority: .userInitiated) {
@@ -356,8 +361,8 @@ final class AddTokenViewModel {
     }
 
     func cancelPendingImport() {
-        fileImportTask?.cancel()
-        fileImportTask = nil
+        importTask?.cancel()
+        importTask = nil
     }
 
     func decryptImport(_ encrypted: Data, password: String) async throws -> ExportImportManager.ImportResult {
@@ -368,9 +373,10 @@ final class AddTokenViewModel {
     }
 
     func handleEncryptedImportResult(_ result: ExportImportManager.ImportResult?) {
+        let wasPending = pendingEncryptedData != nil
         pendingEncryptedData = nil
         showEncryptedImportSheet = false
-        guard let result else { return }
+        guard wasPending, let result else { return }
         pendingSkippedCount = result.skipped
         let candidates = dedupedWithinBatch(result.tokens)
         let duplicates = tokenStore.existingDuplicates(of: candidates)

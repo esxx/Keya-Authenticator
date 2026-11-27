@@ -29,6 +29,11 @@ final class AddTokenViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
+    private func deliverEncryptedImport(_ result: ExportImportManager.ImportResult) {
+        viewModel.pendingEncryptedData = Data([1])
+        viewModel.handleEncryptedImportResult(result)
+    }
+
     private func fillValidTOTP() {
         viewModel.name = "Test Token"
         viewModel.secret = validSecret
@@ -367,7 +372,7 @@ final class AddTokenViewModelTests: XCTestCase {
                              algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [imported], skipped: 0)
 
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         XCTAssertEqual(tokenStore.tokens.count, 1)
         XCTAssertEqual(tokenStore.tokens.first?.id, existing.id)
@@ -380,7 +385,7 @@ final class AddTokenViewModelTests: XCTestCase {
         let imported = Token(name: "GitHub (imported)", issuer: nil, secret: validSecret.base32DecodedData!,
                              algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [imported], skipped: 0)
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         viewModel.confirmPendingDuplicateAdd()
 
@@ -398,7 +403,7 @@ final class AddTokenViewModelTests: XCTestCase {
                            algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [first, second], skipped: 0)
 
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         XCTAssertNil(viewModel.pendingDuplicateAdd, "Two never-stored candidates colliding with each other is not destructive")
         XCTAssertEqual(tokenStore.tokens.count, 1, "Only the first of the two identical candidates should be kept")
@@ -415,7 +420,7 @@ final class AddTokenViewModelTests: XCTestCase {
         let unique = Token(name: "Discord", issuer: nil, secret: Data("distinct-secret-key".utf8),
                            algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [duplicate, unique], skipped: 0)
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
         XCTAssertNotNil(viewModel.pendingDuplicateAdd, "Precondition: the batch must contain a real duplicate")
 
         viewModel.cancelPendingDuplicateAdd()
@@ -433,7 +438,7 @@ final class AddTokenViewModelTests: XCTestCase {
         let duplicate = Token(name: "GitHub (imported)", issuer: nil, secret: validSecret.base32DecodedData!,
                               algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [duplicate], skipped: 0)
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         viewModel.cancelPendingDuplicateAdd()
 
@@ -450,7 +455,7 @@ final class AddTokenViewModelTests: XCTestCase {
                               algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [duplicate], skipped: 3)
 
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         XCTAssertNotNil(viewModel.pendingDuplicateAdd)
         XCTAssertEqual(viewModel.importSkippedCount, 0,
@@ -462,7 +467,7 @@ final class AddTokenViewModelTests: XCTestCase {
         let duplicate = Token(name: "GitHub (imported)", issuer: nil, secret: validSecret.base32DecodedData!,
                               algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
         let result = ExportImportManager.ImportResult(tokens: [duplicate], skipped: 3)
-        viewModel.handleEncryptedImportResult(result)
+        deliverEncryptedImport(result)
 
         viewModel.confirmPendingDuplicateAdd()
 
@@ -474,7 +479,7 @@ final class AddTokenViewModelTests: XCTestCase {
     func testImportWithSkippedEntriesWaitsForAcknowledgement() {
         let token = Token(name: "Fresh", issuer: nil, secret: Data("fresh-secret-key".utf8),
                           algorithm: .sha1, digits: 6, type: .totp, period: 30, counter: nil)
-        viewModel.handleEncryptedImportResult(ExportImportManager.ImportResult(tokens: [token], skipped: 1))
+        deliverEncryptedImport(ExportImportManager.ImportResult(tokens: [token], skipped: 1))
 
         XCTAssertEqual(viewModel.importSkippedCount, 1)
         XCTAssertFalse(viewModel.shouldDismiss, "The sheet must stay until the summary is read")
@@ -489,7 +494,7 @@ final class AddTokenViewModelTests: XCTestCase {
         let existing = addExistingToken(name: "Current")
         var olderCopy = existing
         olderCopy.name = "Backup copy"
-        viewModel.handleEncryptedImportResult(ExportImportManager.ImportResult(tokens: [olderCopy], skipped: 0))
+        deliverEncryptedImport(ExportImportManager.ImportResult(tokens: [olderCopy], skipped: 0))
 
         XCTAssertEqual(viewModel.importAlreadyInVaultCount, 1)
         XCTAssertFalse(viewModel.shouldDismiss)
@@ -576,5 +581,27 @@ final class AddTokenViewModelTests: XCTestCase {
             1,
             "A sheet opened from a link starts on the filled form"
         )
+    }
+
+    // MARK: - Encrypted import result
+
+    func testEncryptedImportResultAfterBackIsIgnored() throws {
+        let token = Token(name: "Late", secret: try XCTUnwrap(validSecret.base32DecodedData))
+        viewModel.pendingEncryptedData = Data([1])
+        viewModel.handleEncryptedImportResult(nil)
+
+        viewModel.handleEncryptedImportResult(ExportImportManager.ImportResult(tokens: [token], skipped: 0))
+
+        XCTAssertTrue(tokenStore.tokens.isEmpty)
+        XCTAssertTrue(try KeychainManager.loadAllTokens().isEmpty)
+    }
+
+    func testEncryptedImportResultWhilePendingIsAdded() throws {
+        let token = Token(name: "OnTime", secret: try XCTUnwrap(validSecret.base32DecodedData))
+        viewModel.pendingEncryptedData = Data([1])
+
+        viewModel.handleEncryptedImportResult(ExportImportManager.ImportResult(tokens: [token], skipped: 0))
+
+        XCTAssertEqual(tokenStore.tokens.map(\.id), [token.id])
     }
 }

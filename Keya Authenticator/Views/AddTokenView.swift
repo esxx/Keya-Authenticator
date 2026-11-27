@@ -119,9 +119,8 @@ struct AddTokenView: View {
             .photosPicker(isPresented: $showGallery, selection: $selectedPhoto, matching: .images)
             .onChange(of: selectedPhoto) { _, newItem in
                 guard let item = newItem else { return }
-                Task { await viewModel.importGalleryPhoto(item)
-                    selectedPhoto = nil
-                }
+                viewModel.importGalleryPhoto(item)
+                selectedPhoto = nil
             }
             .fileImporter(
                 isPresented: $showFiles,
