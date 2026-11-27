@@ -90,16 +90,10 @@ struct TokenTransferView: View {
             Button {
                 showPlaintextConfirm = true
             } label: {
-                if viewModel.isExporting {
-                    HStack { ProgressView().scaleEffect(0.8)
-                        Text("Exporting…")
-                    }
-                } else {
-                    Label("Export as JSON", systemImage: "doc.text")
-                }
+                Label("Export as JSON", systemImage: "doc.text")
             }
-            .disabled(viewModel.isExporting || !viewModel.hasTokens)
-            .foregroundColor(viewModel.isExporting || !viewModel.hasTokens ? .gray : .blue)
+            .disabled(!viewModel.hasTokens)
+            .foregroundColor(!viewModel.hasTokens ? .gray : .blue)
             .listRowBackground(Constants.Colors.rowBackground)
             .alert("Unencrypted export", isPresented: $showPlaintextConfirm) {
                 Button("Export", role: .destructive) {

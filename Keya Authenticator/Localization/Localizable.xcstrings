@@ -6053,58 +6053,6 @@
         }
       }
     },
-    "Exporting…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird exportiert …"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportando…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportation…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エクスポート中…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내보내는 중…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportando…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Экспорт…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在导出…"
-          }
-        }
-      }
-    },
     "Face ID" : {
       "localizations" : {
         "de" : {
@@ -10025,37 +9973,37 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El JSON en texto plano no está cifrado"
+            "value" : "El archivo JSON exportado no está cifrado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le JSON en texte brut n'est pas chiffré"
+            "value" : "L'export en JSON n'est pas chiffré"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレーンテキストJSONは暗号化されていません"
+            "value" : "JSONでエクスポートしたファイルは暗号化されません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일반 텍스트 JSON은 암호화되지 않습니다"
+            "value" : "JSON으로 내보낸 파일은 암호화되지 않습니다"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JSON em texto simples não está criptografado"
+            "value" : "A exportação em JSON não é criptografada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обычный JSON не зашифрован"
+            "value" : "При экспорте в JSON файл не шифруется"
           }
         },
         "zh-Hans" : {

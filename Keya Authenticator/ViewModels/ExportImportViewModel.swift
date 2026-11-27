@@ -13,7 +13,6 @@ final class ExportImportViewModel {
 
     // MARK: - Published Properties
 
-    var isExporting = false
     var exportError: String? {
         didSet {
             if let exportError {
@@ -50,19 +49,12 @@ final class ExportImportViewModel {
     // MARK: - Export Functions
 
     func startJSONExport() {
-        isExporting = true
         exportError = nil
-
-        Task { @MainActor in
-            do {
-                let data = try exportImportManager.exportVault()
-                exportData = data
-                isExporting = false
-                showExportPicker = true
-            } catch {
-                isExporting = false
-                exportError = error.localizedDescription
-            }
+        do {
+            exportData = try exportImportManager.exportVault()
+            showExportPicker = true
+        } catch {
+            exportError = error.localizedDescription
         }
     }
 
