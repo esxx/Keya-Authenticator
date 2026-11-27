@@ -26,11 +26,12 @@ struct SystemAutoFillIdentityStore: AutoFillIdentityStore {
 enum TokenStoreError: LocalizedError, Equatable {
     case tokenNotFound
     case idChanged
+    case vaultLocked
 
     var errorDescription: String? {
         switch self {
         case .tokenNotFound: String(localized: "Token not found")
-        case .idChanged: String(localized: "Your token couldn't be saved. Please try again.")
+        case .idChanged, .vaultLocked: String(localized: "Your token couldn't be saved. Please try again.")
         }
     }
 }
@@ -43,6 +44,7 @@ final class TokenStore {
 
     private(set) var tokens: [Token] = []
     private(set) var unreadableTokenCount = 0
+    private(set) var isLocked = false
 
     private var sortedIDs: [UUID] = []
     private let sortOrderKey = "tokenSortOrder"
@@ -57,6 +59,7 @@ final class TokenStore {
     // MARK: - Load / Clear
 
     func load(using authContext: LAContext? = nil) throws {
+        isLocked = true
         let result = try KeychainManager.loadAllTokensCountingUnreadable(using: authContext)
         var loaded = result.tokens
         unreadableTokenCount = result.unreadable
@@ -64,6 +67,7 @@ final class TokenStore {
         if loaded != tokens {
             tokens = loaded
         }
+        isLocked = false
         syncAutoFillIdentities()
     }
 
@@ -121,6 +125,7 @@ final class TokenStore {
     }
 
     func clear() {
+        isLocked = true
         var snapshot = tokens
         tokens = []
         for i in 0 ..< snapshot.count where !snapshot[i].secret.isEmpty {
@@ -152,6 +157,7 @@ final class TokenStore {
 
     @discardableResult
     func add(_ newTokens: [Token]) throws -> AddResult {
+        guard !isLocked else { throw TokenStoreError.vaultLocked }
         var seenIDs = Set(tokens.map(\.id))
         let toWrite = newTokens.filter { seenIDs.insert($0.id).inserted }
         for token in toWrite {
@@ -195,7 +201,9 @@ final class TokenStore {
         do {
             try KeychainManager.deleteAllTokens()
         } catch {
-            try? load()
+            if !isLocked {
+                try? load()
+            }
             throw error
         }
         var snapshot = tokens

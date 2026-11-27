@@ -72,6 +72,17 @@ final class KeychainFailureInjectionTests: XCTestCase {
         XCTAssertTrue(KeychainManager.isPINSet(), "Reserved items are never touched")
     }
 
+    func testFailedDeleteAllWhileLockedKeepsVaultOutOfMemory() throws {
+        let store = TokenStore()
+        try store.add([makeToken("A"), makeToken("B")])
+        store.clear()
+        KeychainManager.testFailDeleteNumber = 1
+
+        XCTAssertThrowsError(try store.deleteAll())
+        XCTAssertTrue(store.tokens.isEmpty)
+        XCTAssertTrue(store.isLocked)
+    }
+
     // MARK: - saveToken
 
     func testAddLeavesEarlierTokenWhenLaterSaveFails() throws {

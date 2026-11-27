@@ -436,4 +436,31 @@ final class TokenStoreTests: XCTestCase {
         XCTAssertEqual(Set(store.tokens.map(\.id)), Set(tokens.map(\.id)).subtracting([tokens[1].id]))
         XCTAssertEqual(Set(try KeychainManager.loadAllTokens().map(\.id)), Set(store.tokens.map(\.id)))
     }
+
+    // MARK: - Lock gate
+
+    func testAddAfterLockDoesNotOverwriteVault() throws {
+        let live = Token(name: "Counter", secret: secret, type: .hotp, period: nil, counter: 42)
+        try store.add([live])
+        var backupCopy = live
+        backupCopy.counter = 3
+
+        store.clear()
+
+        XCTAssertThrowsError(try store.add([backupCopy])) { error in
+            XCTAssertEqual(error as? TokenStoreError, .vaultLocked)
+        }
+        XCTAssertEqual(try KeychainManager.loadAllTokens().first?.counter, 42)
+    }
+
+    func testLoadAfterLockAllowsAddAgain() throws {
+        try store.add([makeToken(name: "Before")])
+        store.clear()
+
+        try store.load()
+        try store.add([makeToken(name: "After")])
+
+        XCTAssertFalse(store.isLocked)
+        XCTAssertEqual(try KeychainManager.loadAllTokens().count, 2)
+    }
 }
