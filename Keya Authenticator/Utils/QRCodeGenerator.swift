@@ -26,7 +26,7 @@ final class QRCodeGenerator {
 
         guard let outputImage = filter.outputImage else { return nil }
 
-        let scale: CGFloat = 20
+        let scale = (1024 / outputImage.extent.width).rounded(.up)
         let scaledImage = outputImage
             .samplingNearest()
             .transformed(by: CGAffineTransform(scaleX: scale, y: scale))
